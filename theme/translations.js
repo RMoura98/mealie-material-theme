@@ -128,7 +128,9 @@
         words.push(esc(plural && part.food_pl ? part.food_pl : part.food));
       }
       var qp = qty && (qty.querySelector('p') || qty);       // amount without Mealie's <p> wrapper
-      html = (qp ? qp.innerHTML : '') + ' ' + words.filter(Boolean).join(' ') + (part.note ? ', ' + esc(part.note) : '');
+      // Note on its own small line, as Mealie shows it in the original.
+      html = (qp ? qp.innerHTML : '') + ' ' + words.filter(Boolean).join(' ') +
+        (part.note ? '<span class="ody-note">' + esc(part.note) + '</span>' : '');
     } else {
       html = esc(line || '');
     }
