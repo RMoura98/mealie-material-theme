@@ -20,7 +20,7 @@
 
 ## Language
 
-Everything the theme adds (bottom bar, rail labels, Create sheet, account card, Tema, the Original switch)
+Everything the theme adds (bottom bar, rail labels, Create sheet, account card, Tema, translations)
 follows Mealie's own interface language: `theme/i18n.js` reads the `i18n_redirected` cookie that Mealie's
 language picker sets. English by default, Portuguese when Mealie is set to Português.
 
@@ -39,7 +39,10 @@ language picker sets. English by default, Portuguese when Mealie is set to Portu
 - **Recipes**: "− Serves N +" stepper, quieter ingredient alternatives, whole header photo, tap-to-play videos.
 - **Ingredient icons**: a 3D food icon next to every ingredient (`theme/ingredient-icons.js`); the companion
   helper picks them and downloads only the ones used into `theme/food-icons/`.
-- **One-tap share import** from the installed web app, and a **Português | Original** switch for translated recipes.
+- **One-tap share import** from the installed web app.
+- **Inline translations**: recipes stay in their source language; for non-Portuguese ones the Portuguese
+  translation sits under the title, description, each ingredient, step and note, behind a translate icon,
+  the same way alternatives sit behind ⇄ (`theme/translations.js`, data from the companion helper).
 
 ## How it works
 
@@ -103,15 +106,6 @@ was opened by the installed web app's share target (`/r/create/url?recipe_import
 `recipe_import_text=…`). Share a TikTok, Instagram, YouTube or website link to the installed Mealie
 app and it imports without another tap. It claims each share once per tab, because Mealie redirects
 `/r/create/url` to `/g/<group>/r/create/url` and would otherwise submit twice.
-
-## "Português | Original" switch
-
-`theme/original-toggle.js` adds a segmented button above a recipe's ingredients and steps when the recipe
-has `extras.mealie_chef_original` (JSON written by the companion post-import helper before it translates a
-recipe). "Original" hides Mealie's ingredients/instructions row and shows a clone of it with only the
-words swapped (by position for ingredients and steps, by matching text for group titles and notes), so both
-views look identical. The header title/description are swapped in place and re-applied on re-render.
-Remembered per browser.
 
 ## Desktop shell
 

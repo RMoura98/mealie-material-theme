@@ -6,6 +6,9 @@
    the page, because Mealie only reads the scheme at start-up. */
 (function () {
   var SCHEME = 'vueuse-color-scheme', AMOLED = 'ody-amoled';
+  // Browsers that loaded Mealie before the Google palette cached the old theme for a week
+  // (Mealie sends max-age=604800); refresh that cache entry so the next load is right.
+  try { fetch('/api/app/about/theme', { cache: 'reload', credentials: 'same-origin' }); } catch (e) {}
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
 
