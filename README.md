@@ -37,6 +37,8 @@ language picker sets. English by default, Portuguese when Mealie is set to Portu
 - **Side menu**: one icon set (Material Symbols Rounded) and, collapsed on desktop, a Material 3 navigation
   rail with short labels (`theme/nav-icons.js`).
 - **Recipes**: "− Serves N +" stepper, quieter ingredient alternatives, whole header photo, tap-to-play videos.
+- **Ingredient icons**: a 3D food icon next to every ingredient (`theme/ingredient-icons.js`); the companion
+  helper picks them and downloads only the ones used into `theme/food-icons/`.
 - **One-tap share import** from the installed web app, and a **Português | Original** switch for translated recipes.
 
 ## How it works
@@ -152,3 +154,5 @@ Mealie serves `/api/app/about/theme` with `max-age=604800`, so browsers kept an 
 
 - `theme/material.css`, `front.conf`: MIT.
 - Google Sans: SIL Open Font License 1.1, see `theme/fonts/OFL.txt`.
+- Ingredient icons: [Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji) by Microsoft, MIT.
+- Menu icons: [Material Symbols](https://github.com/google/material-design-icons) by Google, Apache 2.0.

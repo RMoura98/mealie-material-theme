@@ -652,3 +652,36 @@ body:has(.v-navigation-drawer--temporary.v-navigation-drawer--active) .ody-botto
 .v-btn.bg-success { background: var(--g-primary) !important; color: var(--v-theme-on-primary, #fff) !important; }
 .v-theme--dark .v-btn.bg-success { color: #062E6F !important; }
 .v-btn.bg-success .v-icon { color: inherit !important; }
+
+/* ── Ingredient icons (ingredient-icons.js): 3D food icon between checkbox and text ── */
+.ingredient-list-item.ody-has-icon .v-list-item__content { display: flex !important; align-items: center; gap: 12px; }
+.ody-ing-icon { width: 32px; height: 32px; flex: 0 0 32px; object-fit: contain; border-radius: 0 !important; }
+@media (max-width: 599px) { .ody-ing-icon { width: 28px; height: 28px; flex-basis: 28px; } }
+
+/* ── Recipe header: action buttons + times ─────────────────────────────────── */
+/* Mealie's favourite / timeline / edit / ⋮ buttons: solid "info" circles → tonal icon buttons. */
+.v-main .custom-btn-group .v-btn.bg-info {
+  background: var(--g-container-high) !important;
+  color: var(--g-on-surface) !important;
+  box-shadow: none !important;
+  width: 40px !important; height: 40px !important;
+}
+.v-main .custom-btn-group .v-btn.bg-info:hover { background: var(--g-tonal) !important; color: var(--g-on-tonal) !important; }
+.v-main .custom-btn-group .v-btn.bg-info .v-icon { color: inherit !important; font-size: 20px; }
+/* Times: a row of compact chips instead of a tall stacked list with dividers. */
+.v-main .time-card-container { display: flex !important; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 4px; }
+.v-main .time-card-container .time-card-flex { display: contents !important; }
+.v-main .time-card-container .time-card-flex > .v-row:not(.time-card-item-stacked) { display: contents !important; }
+.v-main .time-card-container .v-divider { display: none !important; }
+.v-main .time-card-container .time-card-item-stacked {
+  display: inline-flex !important; align-items: center; flex: 0 0 auto !important; width: auto !important;
+  margin: 0 !important; padding: 6px 12px 6px 8px; gap: 2px;
+  border-radius: 12px; background: var(--g-container-high);
+}
+.v-main .time-card-container .time-card-item-stacked .v-icon { font-size: 18px !important; margin-right: 6px !important; }
+.v-main .time-card-container .time-card-item-stacked p { font-size: 13px; line-height: 1.25; text-align: left; }
+.v-main .time-card-container .time-card-item-stacked p span { font-size: 11px; font-weight: 500 !important; opacity: .75; }
+
+/* Ingredient icons line up with the first line of multi-line ingredients. */
+.ingredient-list-item.ody-has-icon .v-list-item__content { align-items: flex-start !important; }
+.ody-ing-icon { margin-top: 0; }
