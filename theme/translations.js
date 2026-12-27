@@ -212,9 +212,37 @@
       });
   }
 
+  // A fresh "Copy in Portuguese" has text-only ingredients until the helper structures them (~1 min),
+  // so Mealie shows no −/+ yet. Say so, and reload when it's ready.
+  var pendingCopy = {};
+  function watchCopy(slug) {
+    if (pendingCopy[slug]) return;
+    pendingCopy[slug] = 'checking';
+    fetch('/api/recipes/' + encodeURIComponent(slug), { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        var ex = (j && j.extras) || {};
+        if (!ex.mealie_chef_pt_copy_of || ex.mealie_chef === 'done') { pendingCopy[slug] = 'ready'; return; }
+        pendingCopy[slug] = 'waiting';
+        var bar = document.createElement('div');
+        bar.className = 'ody-banner';
+        bar.textContent = odyT('A preparar a cópia em português… (≈1 min)', 'Preparing the Portuguese copy… (≈1 min)');
+        (document.querySelector('.v-application') || document.body).appendChild(bar);
+        var poll = setInterval(function () {
+          if (slugFromPath() !== slug) { clearInterval(poll); bar.remove(); return; }
+          fetch('/api/recipes/' + encodeURIComponent(slug), { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (k) { if (k && k.extras && k.extras.mealie_chef === 'done') { clearInterval(poll); location.reload(); } });
+        }, 5000);
+      })
+      .catch(function () { pendingCopy[slug] = 'ready'; });
+  }
+
   function tick() {
     wrapAlternatives();
     formatAmounts();
+    var sNow = slugFromPath();
+    if (sNow) watchCopy(sNow);
     var s0 = slugFromPath();
     if (s0 && cache[s0]) addCopyItem(s0, cache[s0]);
     var slug = slugFromPath();

@@ -699,3 +699,12 @@ body:has(.v-navigation-drawer--temporary.v-navigation-drawer--active) .ody-botto
 .section-title-text .ody-tr { color: inherit !important; opacity: .85; font-size: 13px; }
 .section-title-text .ody-tr svg { fill: currentColor; }
 .ody-alt::before { content: "\21C4\00A0"; }
+
+/* Notice while a "Copy in Portuguese" is being prepared (translations.js). */
+.ody-banner {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 2300;
+  padding: 14px 20px; border-radius: 8px; max-width: calc(100vw - 32px);
+  background: var(--g-on-surface); color: var(--g-bg);
+  font: 500 14px/1.4 'Google Sans', Roboto, sans-serif; box-shadow: var(--g-shadow-2);
+}
+body.ody-has-bottom-nav .ody-banner { bottom: calc(96px + env(safe-area-inset-bottom)); }
