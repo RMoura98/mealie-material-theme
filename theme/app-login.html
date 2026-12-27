@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ligar a app Mealie</title>
+<link rel="icon" href="/api/app/about/branding-logo">
+<style>
+  @font-face { font-family: 'Google Sans'; font-weight: 400 700; src: url('fonts/google-sans-latin.woff2') format('woff2'); }
+  :root { --bg: #F8FAFD; --surface: #fff; --on: #1F1F1F; --muted: #444746; --primary: #0B57D0; --tonal: #C2E7FF; --on-tonal: #001D35; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #1B1B1B; --surface: #282A2C; --on: #E3E3E3; --muted: #C4C7C5; --primary: #A8C7FA; --tonal: #004A77; --on-tonal: #C2E7FF; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;
+         background: var(--bg); color: var(--on); font: 16px/1.5 'Google Sans', Roboto, Arial, sans-serif; }
+  main { width: 100%; max-width: 420px; background: var(--surface); border-radius: 28px; padding: 32px 24px; text-align: center; }
+  img { width: 56px; height: 56px; }
+  h1 { font-size: 24px; font-weight: 400; margin: 12px 0 8px; }
+  p { color: var(--muted); margin: 0 0 24px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px;
+         border-radius: 24px; background: var(--primary); color: #fff; font: 500 15px 'Google Sans', Roboto, sans-serif;
+         text-decoration: none; border: 0; cursor: pointer; }
+  .btn.tonal { background: var(--tonal); color: var(--on-tonal); }
+  .err { color: #B3261E; }
+</style>
+</head>
+<body>
+<main>
+  <img src="/api/app/about/branding-logo" alt="">
+  <h1 id="title">A ligar a app…</h1>
+  <p id="text">Um momento.</p>
+  <div id="action"></div>
+</main>
+<script>
+/* One-time hand-off for the Android app (pt.ody.mealie). Opened by the app in Chrome, where the
+   person is (or gets) signed in to Mealie with Google. Creates a personal API token for the app
+   and hands it over with an intent link, which only opens the Mealie app. Google sign-in can't
+   run inside the app's WebView, so this is how the app gets signed in. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function show(title, text, actionHtml) { $('title').textContent = title; $('text').textContent = text; $('action').innerHTML = actionHtml || ''; }
+
+  fetch('/api/users/self', { credentials: 'same-origin' }).then(function (r) {
+    if (r.status === 401 || r.status === 403) {
+      try { localStorage.setItem('ody-app-login-pending', '1'); } catch (e) {}
+      show('Entra no Mealie', 'Entra com a tua conta Google. Depois voltas aqui automaticamente.',
+           '<a class="btn" href="/login">Entrar com Google</a>');
+      return null;
+    }
+    return r.json();
+  }).then(function (me) {
+    if (!me) return;
+    try { localStorage.removeItem('ody-app-login-pending'); } catch (e) {}
+    var name = 'Android – ' + new Date().toLocaleDateString('pt-PT') + ' ' + new Date().toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+    return fetch('/api/users/api-tokens', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name })
+    }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (t) {
+        var link = 'intent://auth?token=' + encodeURIComponent(t.token) + '&server=' + encodeURIComponent(location.origin) +
+                   '#Intent;scheme=odymealie;package=pt.ody.mealie;end';
+        show('Olá, ' + (me.fullName || me.username || '') + '!',
+             'Toca no botão para ligar a app Mealie à tua conta.',
+             '<a class="btn" id="open">Abrir a app Mealie</a>');
+        $('open').href = link;
+      });
+  }).catch(function (e) {
+    show('Não foi possível ligar a app', 'Tenta outra vez. (' + e.message + ')',
+         '<a class="btn tonal" href="">Tentar outra vez</a>');
+    $('text').className = 'err';
+  });
+})();
+</script>
+</body>
+</html>

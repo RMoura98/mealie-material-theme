@@ -1,0 +1,497 @@
+/* Mealie — "Google app" theme (Material 3, Google Workspace palette as in Gmail/Drive).
+   Served by mealie-front at /theme/material.css and linked into every HTML page (front.conf).
+   Strategy: re-point Vuetify's own colour variables, then restyle a few stable components
+   (app bar, drawer, Create button, cards, buttons, chips, dialogs). Never force sizes or
+   layout, so Mealie updates can't clip content. Bump ?v= in front.conf after editing. */
+
+/* Google Sans (SIL OFL 1.1), self-hosted: one variable woff2 per subset, weights 400-700. */
+@font-face { font-family: 'Google Sans'; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url('fonts/google-sans-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Google Sans'; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url('fonts/google-sans-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+@font-face { font-family: 'Google Sans'; font-style: italic; font-weight: 400 500; font-display: swap;
+  src: url('fonts/google-sans-italic-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Google Sans'; font-style: italic; font-weight: 400 500; font-display: swap;
+  src: url('fonts/google-sans-italic-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+/* ── Tokens ─────────────────────────────────────────────────────────────── */
+.v-theme--light {
+  --g-bg: #F8FAFD;              /* Gmail canvas */
+  --g-surface: #FFFFFF;
+  --g-container: #F0F4F9;       /* surface-container */
+  --g-container-high: #E9EEF6;  /* search bar, hover */
+  --g-on-surface: #1F1F1F;
+  --g-on-variant: #444746;
+  --g-outline: #C4C7C5;
+  --g-primary: #0B57D0;
+  --g-nav-active: #D3E3FD;      /* active nav pill */
+  --g-on-nav-active: #041E49;
+  --g-tonal: #C2E7FF;           /* Compose button, chips */
+  --g-on-tonal: #001D35;
+  --g-shadow-1: 0 1px 2px 0 rgba(60,64,67,.30), 0 1px 3px 1px rgba(60,64,67,.15);
+  --g-shadow-2: 0 1px 2px 0 rgba(60,64,67,.30), 0 2px 6px 2px rgba(60,64,67,.15);
+
+  --v-theme-background: 248,250,253;
+  --v-theme-surface: 255,255,255;
+  --v-theme-surface-bright: 255,255,255;
+  --v-theme-surface-light: 240,244,249;
+  --v-theme-on-surface: 31,31,31;
+  --v-theme-on-background: 31,31,31;
+  --v-theme-surface-variant: 68,71,70;
+  --v-theme-on-surface-variant: 240,244,249;
+  --v-border-color: 116,119,117;
+}
+
+.v-theme--dark {
+  --g-bg: #1B1B1B;
+  --g-surface: #282A2C;
+  --g-container: #282A2C;
+  --g-container-high: #333537;
+  --g-on-surface: #E3E3E3;
+  --g-on-variant: #C4C7C5;
+  --g-outline: #444746;
+  --g-primary: #A8C7FA;
+  --g-nav-active: #004A77;
+  --g-on-nav-active: #C2E7FF;
+  --g-tonal: #004A77;
+  --g-on-tonal: #C2E7FF;
+  --g-shadow-1: 0 1px 2px 0 rgba(0,0,0,.30), 0 1px 3px 1px rgba(0,0,0,.15);
+  --g-shadow-2: 0 1px 2px 0 rgba(0,0,0,.30), 0 2px 6px 2px rgba(0,0,0,.15);
+
+  --v-theme-background: 27,27,27;
+  --v-theme-surface: 40,42,44;
+  --v-theme-surface-bright: 51,53,55;
+  --v-theme-surface-light: 51,53,55;
+  --v-theme-on-surface: 227,227,227;
+  --v-theme-on-background: 227,227,227;
+  --v-theme-surface-variant: 196,199,197;
+  --v-theme-on-surface-variant: 40,42,44;
+  --v-border-color: 142,145,143;
+}
+
+/* ── Type ───────────────────────────────────────────────────────────────── */
+body,
+.v-application,
+.v-application [class*="text-h"],
+.v-application [class*="text-subtitle"],
+.v-application [class*="text-body"],
+.v-application [class*="text-caption"],
+.v-application [class*="text-button"],
+.v-application [class*="text-overline"],
+.v-btn, .v-chip, .v-field, input, textarea {
+  font-family: 'Google Sans', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+  letter-spacing: 0 !important;
+}
+body { -webkit-font-smoothing: antialiased; }
+
+.v-application { background: var(--g-bg) !important; color: var(--g-on-surface); }
+.v-main { background: var(--g-bg); }
+/* Mealie paints some page wrappers white; let the canvas show through. */
+.v-application .bg-white, .v-application .bg-off-white { background-color: var(--g-bg) !important; }
+
+/* ── Top app bar: flat canvas + Gmail-style pill search ─────────────────── */
+.v-app-bar.v-toolbar,
+.v-app-bar.bg-primary {
+  background: var(--g-bg) !important;
+  color: var(--g-on-surface) !important;
+  box-shadow: none !important;
+}
+.v-app-bar .v-toolbar-title,
+.v-app-bar .v-btn,
+.v-app-bar .v-icon { color: var(--g-on-variant) !important; }
+.v-app-bar .v-toolbar-title { color: var(--g-on-surface) !important; font-size: 22px; font-weight: 400; }
+
+.v-app-bar .v-field {
+  background: var(--g-container-high) !important;
+  color: var(--g-on-surface) !important;
+  border-radius: 28px !important;
+  box-shadow: none !important;
+}
+.v-app-bar .v-field:focus-within { background: var(--g-surface) !important; box-shadow: var(--g-shadow-1) !important; }
+.v-app-bar .v-field input::placeholder,
+.v-app-bar .v-field__input { color: var(--g-on-variant) !important; opacity: 1; }
+
+/* ── Navigation drawer ──────────────────────────────────────────────────── */
+.v-navigation-drawer {
+  background: var(--g-bg) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.v-navigation-drawer .v-list { background: transparent !important; }
+.v-navigation-drawer .v-divider { opacity: .6; }
+.v-navigation-drawer .v-list-item {
+  border-radius: 999px !important;
+  min-height: 40px;
+  color: var(--g-on-variant) !important;
+}
+.v-navigation-drawer .v-list-item-title { font-size: 14px !important; font-weight: 500 !important; letter-spacing: .1px !important; }
+.v-navigation-drawer .v-list-item--active {
+  background: var(--g-nav-active) !important;
+  color: var(--g-on-nav-active) !important;
+}
+.v-navigation-drawer .v-list-item--active .v-list-item-title,
+.v-navigation-drawer .v-list-item--active .v-icon { color: var(--g-on-nav-active) !important; font-weight: 700 !important; }
+.v-navigation-drawer .v-list-item--active > .v-list-item__overlay { opacity: 0 !important; }
+
+/* Create = Gmail "Compose": tonal, 16px-rounded, a touch of elevation. */
+.v-navigation-drawer .v-btn.bg-background-darken-1 {
+  background: var(--g-tonal) !important;
+  color: var(--g-on-tonal) !important;
+  border-radius: 16px !important;
+  height: 56px !important;
+  padding: 0 20px 0 16px !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+  transition: box-shadow .2s;
+}
+.v-navigation-drawer .v-btn.bg-background-darken-1:hover { box-shadow: var(--g-shadow-2) !important; }
+.v-navigation-drawer .v-btn.bg-background-darken-1 .v-icon { color: var(--g-on-tonal) !important; }
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+.v-btn {
+  text-transform: none !important;
+  font-weight: 500 !important;
+  letter-spacing: .1px !important;
+}
+.v-btn:not(.v-btn--icon):not(.v-navigation-drawer .v-btn) { border-radius: 20px !important; }
+.v-btn--variant-elevated:not(.v-navigation-drawer .v-btn) { box-shadow: none !important; }
+.v-btn--variant-elevated:not(.v-navigation-drawer .v-btn):hover { box-shadow: var(--g-shadow-1) !important; }
+/* Mealie's accent buttons (Add filter, sort, reset…) read as M3 tonal buttons. */
+.v-btn.bg-accent, .v-chip.bg-accent {
+  background: var(--g-tonal) !important;
+  color: var(--g-on-tonal) !important;
+}
+
+/* ── Cards ──────────────────────────────────────────────────────────────── */
+.v-main .v-card { border-radius: 16px !important; }
+/* Plain cards are white; cards Mealie colours itself (bg-*) keep their role. */
+.v-main .v-card:not([class*="bg-"]) { background: var(--g-surface); }
+/* Recipe page "As written" / "Serves 2" pills: Mealie draws them as small dark cards. */
+.v-main .v-card.bg-secondary-darken-1 {
+  background: var(--g-container-high) !important;
+  color: var(--g-on-surface) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+.v-main .v-card.bg-secondary-darken-1 * { color: var(--g-on-surface) !important; }
+
+/* Recipe hero photo: show the whole picture. Video thumbnails (TikTok, Reels, Shorts) are
+   portrait, and cropping them into the wide header showed a torso instead of the dish. */
+.v-main .d-flex.justify-end.flex-wrap.align-stretch > .v-img { background: var(--g-container); }
+.v-main .d-flex.justify-end.flex-wrap.align-stretch > .v-img .v-img__img--cover { object-fit: contain !important; }
+
+/* Ingredients with no amount ("sal e pimenta q.b.") are wrapped in .text-bold by Mealie, which
+   made the list read like a column of headings, worst on phones. Keep them regular weight. */
+.ingredient-item > .text-bold { font-weight: 400 !important; }
+.ingredient-item > .text-bold p { font-weight: 400 !important; }
+.v-main .v-card.v-card--variant-elevated[class*="elevation-"],
+.v-main .v-card.v-card--variant-elevated { box-shadow: var(--g-shadow-1) !important; }
+.v-main .v-card--link { transition: box-shadow .2s; }
+.v-main .v-card--link:hover { box-shadow: var(--g-shadow-2) !important; }
+.v-main .v-card--link > .v-card__overlay { opacity: 0 !important; }
+.v-main .v-card--flat { box-shadow: none !important; }
+.v-main .v-card .v-img { border-radius: 0; }
+.v-card-title { font-weight: 400 !important; }
+
+/* Recipe page title: Google "headline" scale. */
+.v-main .v-card--flat .v-card-title.headline,
+.v-main h1, .v-main .text-h4, .v-main .text-h5 { font-weight: 400 !important; }
+
+/* ── Chips, fields, dialogs, menus ──────────────────────────────────────── */
+.v-chip { border-radius: 8px !important; font-weight: 500 !important; }
+.v-chip.v-chip--variant-flat:not([class*="bg-"]) { background: var(--g-container) !important; }
+
+.v-main .v-text-field .v-field--variant-solo,
+.v-main .v-text-field .v-field--variant-solo-filled {
+  border-radius: 28px !important;
+  background: var(--g-container-high) !important;
+  box-shadow: none !important;
+}
+.v-field--variant-outlined, .v-field--variant-filled { border-radius: 12px !important; }
+.v-field--variant-filled { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+
+.v-dialog > .v-overlay__content > .v-card,
+.v-dialog > .v-overlay__content > .v-sheet { border-radius: 28px !important; }
+.v-menu > .v-overlay__content > .v-card,
+.v-menu > .v-overlay__content > .v-list,
+.v-menu > .v-overlay__content > .v-sheet {
+  border-radius: 12px !important;
+  background: var(--g-container) !important;
+  box-shadow: var(--g-shadow-2) !important;
+}
+.v-snackbar__wrapper { border-radius: 8px !important; }
+.v-tooltip > .v-overlay__content { border-radius: 4px !important; font-size: 12px !important; }
+
+/* Checkboxes (ingredients): Google blue when ticked. */
+.v-selection-control--dirty .v-icon { color: var(--g-primary) !important; }
+
+/* Expansion panels / tables follow the canvas. */
+.v-expansion-panel { border-radius: 16px !important; }
+.v-table { background: var(--g-surface) !important; border-radius: 16px; }
+
+/* Keyboard focus stays visible. */
+.v-btn:focus-visible, .v-list-item:focus-visible, .v-card--link:focus-visible {
+  outline: 2px solid var(--g-primary) !important; outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v-main .v-card--link, .v-navigation-drawer .v-btn { transition: none !important; }
+}
+
+/* ── Servings stepper: "− Serves 4 +" as one capsule ────────────────────────
+   Mealie renders [Serves N card] [− +] side by side. Flatten the button group into the
+   same flex row and reorder, so it reads like a Google stepper. Tapping the number still
+   opens Mealie's own box to type a value. */
+.v-main .text-center.d-flex.align-center:has(> .v-item-group > .v-btn--icon) {
+  background: var(--g-container-high);
+  border-radius: 999px;
+  padding: 4px;
+  gap: 4px;
+}
+.v-main .text-center.d-flex.align-center:has(> .v-item-group > .v-btn--icon) > .v-item-group {
+  display: contents;
+}
+.v-main .text-center.d-flex.align-center:has(> .v-item-group > .v-btn--icon) > .v-item-group > .v-btn:first-child { order: 0; }
+.v-main .text-center.d-flex.align-center:has(> .v-item-group > .v-btn--icon) > div:first-child { order: 1; }
+.v-main .text-center.d-flex.align-center:has(> .v-item-group > .v-btn--icon) > .v-item-group > .v-btn:last-child { order: 2; }
+.v-main .text-center.d-flex.align-center:has(> .v-item-group > .v-btn--icon) > .v-item-group > .v-btn {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 50% !important;
+  background: var(--g-surface) !important;
+  color: var(--g-on-surface) !important;
+  opacity: 1 !important;
+  box-shadow: var(--g-shadow-1) !important;
+}
+.v-main .text-center.d-flex.align-center:has(> .v-item-group > .v-btn--icon) .v-card.bg-secondary-darken-1 {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 10px !important;
+  font-size: 15px;
+  font-weight: 500;
+}
+.v-main .text-center.d-flex.align-center:has(> .v-item-group > .v-btn--icon) .v-card.bg-secondary-darken-1 .v-icon { display: none; }
+.v-main .text-center.d-flex.align-center:has(> .v-item-group > .v-btn--icon) .v-card.bg-secondary-darken-1 > .v-card__underlay { display: none; }
+
+/* ── "Português | Original" switch (theme/original-toggle.js) ───────────────
+   M3 segmented button; the original wording replaces Mealie's ingredients/steps row. */
+.ody-lang {
+  display: inline-flex;
+  margin: 4px 0 12px;
+  border: 1px solid var(--g-outline);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.ody-lang__btn {
+  font: 500 14px/1 'Google Sans', Roboto, sans-serif;
+  letter-spacing: .1px;
+  height: 40px;
+  padding: 0 16px;
+  color: var(--g-on-surface);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.ody-lang__btn + .ody-lang__btn { border-left: 1px solid var(--g-outline); }
+.ody-lang__btn[aria-pressed="true"] { background: var(--g-tonal); color: var(--g-on-tonal); }
+.ody-lang__btn[aria-pressed="true"]::before { content: "✓"; margin-right: 8px; }
+.ody-lang__btn:hover:not([aria-pressed="true"]) { background: var(--g-container); }
+.ody-lang__btn:focus-visible { outline: 2px solid var(--g-primary); outline-offset: -2px; }
+
+.ody-hidden { display: none !important; }
+
+/* Original view = a clone of Mealie's row (original-toggle.js), so it inherits every rule
+   above. Only what a static copy can't do is handled here. */
+.ody-original .v-btn { display: none !important; }               /* Cook Mode, copy list: not wired in a copy */
+.ody-original .ody-done .v-list-item-title { text-decoration: line-through; opacity: .6; }
+.ody-original .ody-done .v-selection-control__input svg { opacity: 0; }
+.ody-original .ody-done .v-selection-control__input::after {
+  content: "✓";
+  position: absolute; inset: 9px;
+  display: grid; place-items: center;
+  border-radius: 2px;
+  background: var(--g-primary); color: #fff;
+  font-size: 14px; font-weight: 700;
+}
+.ody-original .v-card.ody-done { opacity: .55; }
+
+/* ── Search pop-up ("/" or the search icon): Google search view ─────────────
+   Mealie gives it a primary-coloured toolbar; make it a white sheet with a pill field. */
+.v-dialog .v-toolbar.bg-primary-lighten-1 {
+  background: var(--g-surface) !important;
+  color: var(--g-on-surface) !important;
+  padding: 12px 8px 4px;
+  height: auto !important;
+}
+.v-dialog .v-toolbar .v-field.bg-primary-lighten-1 {
+  background: var(--g-container-high) !important;
+  color: var(--g-on-surface) !important;
+  border-radius: 28px !important;
+  box-shadow: none !important;
+}
+.v-dialog .v-toolbar .v-field .v-icon,
+.v-dialog .v-toolbar .v-field input { color: var(--g-on-surface) !important; caret-color: var(--g-primary); }
+.v-dialog .v-toolbar .v-field input::placeholder { color: var(--g-on-variant) !important; opacity: 1; }
+.v-dialog .v-toolbar .v-field__outline { display: none; }
+.v-dialog .v-toolbar .v-field__loader .bg-white { background: var(--g-primary) !important; }
+.v-dialog .v-card-actions .mr-auto { color: var(--g-on-variant); font-size: 14px; font-weight: 500; padding-left: 12px; }
+.v-dialog .arrow-nav .v-card--hover {
+  border-radius: 12px !important;
+  background: var(--g-surface) !important;
+  box-shadow: none !important;
+  border: 1px solid var(--g-container-high);
+  overflow: hidden;
+  margin-bottom: 8px;
+  transition: background .15s;
+}
+.v-dialog .arrow-nav .v-card--hover:hover,
+.v-dialog .arrow-nav .v-card--hover:focus-visible { background: var(--g-container) !important; }
+.v-dialog .arrow-nav .v-card--hover > .v-card__overlay { opacity: 0 !important; }
+
+/* ── Ingredient alternatives ────────────────────────────────────────────────
+   mealie-chef appends "(alternativa: …)" to the ingredient note; original-toggle.js wraps it
+   in .ody-alt so it reads as a quieter aside: own line, italic, smaller, grey. */
+.ody-alt {
+  display: block;
+  margin-top: 2px;
+  font-style: italic;
+  font-weight: 400 !important;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--g-on-variant) !important;
+}
+.ody-alt::before { content: "\21C4\00A0"; font-style: normal; color: var(--g-primary); }   /* ⇄ swap */
+
+/* Ingredient names are stored lowercase (shared Mealie foods); lines without an amount
+   ("cominho", "sal q.b.") read better capitalised. Lines with an amount keep "450 g coxa…". */
+.ingredient-item > .text-bold p { display: inline-block; }   /* ::first-letter needs a block box */
+.ingredient-item > .text-bold p::first-letter { text-transform: uppercase; }
+
+/* ── Embedded source videos ("Vídeo original" note) ──────────────────────────
+   Portrait players (TikTok, Reels, Shorts: chef gives them height 600/640) get a real 9:16
+   frame; TikTok's player otherwise shrinks the video inside a tall box. Normal YouTube is 16:9. */
+.v-main iframe[src*="tiktok.com"],
+.v-main iframe[src*="instagram.com"],
+.v-main iframe[src*="youtube"][height="600"] {
+  display: block;
+  width: 100% !important;
+  max-width: 400px;
+  height: auto !important;
+  aspect-ratio: 9 / 16;
+  margin: 8px auto;
+  border: 0;
+  border-radius: 16px;
+  background: #000;
+}
+.v-main iframe[src*="youtube"]:not([height="600"]) {
+  display: block; width: 100% !important; height: auto !important; aspect-ratio: 16 / 9;
+  border: 0; border-radius: 16px; background: #000;
+}
+
+/* ── Phone bottom navigation bar (bottom-nav.js), Material 3 ──────────────── */
+.ody-bottom-nav { display: none; }
+@media (max-width: 599px) {
+  .ody-bottom-nav:not([hidden]) {
+    display: flex;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1006;
+    height: calc(80px + env(safe-area-inset-bottom));
+    padding: 12px 0 calc(16px + env(safe-area-inset-bottom));
+    background: var(--g-container);
+    box-shadow: 0 -1px 0 var(--g-container-high);
+  }
+  .ody-bottom-nav__item {
+    flex: 1 1 0; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    color: var(--g-on-variant); text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ody-bottom-nav__pill {
+    width: 64px; height: 32px; border-radius: 16px;
+    display: grid; place-items: center;
+    transition: background-color .2s;
+  }
+  .ody-bottom-nav__pill svg { fill: currentColor; }
+  .ody-bottom-nav__label { font: 500 12px/16px 'Google Sans', Roboto, sans-serif; letter-spacing: .5px; white-space: nowrap; }
+  .ody-bottom-nav__item.is-active { color: var(--g-on-surface); }
+  .ody-bottom-nav__item.is-active .ody-bottom-nav__pill { background: var(--g-nav-active); color: var(--g-on-nav-active); }
+  .ody-bottom-nav__item.is-active .ody-bottom-nav__label { font-weight: 700; }
+  .ody-bottom-nav__item:focus-visible .ody-bottom-nav__pill { outline: 2px solid var(--g-primary); }
+  /* Keep content and Mealie's floating buttons clear of the bar. */
+  body.ody-has-bottom-nav .v-main { padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important; }
+  body.ody-has-bottom-nav .v-btn--fixed, body.ody-has-bottom-nav .v-fab,
+  body.ody-has-bottom-nav .v-snackbar { margin-bottom: calc(80px + env(safe-area-inset-bottom)) !important; }
+}
+
+/* Tap-to-play facade for embedded videos (video-facade.js). */
+.ody-video {
+  position: relative;
+  display: grid; place-items: center;
+  width: 100%; margin: 8px auto;
+  aspect-ratio: 16 / 9;
+  border: 0; border-radius: 16px; overflow: hidden; cursor: pointer;
+  background: #000 center / cover no-repeat;
+}
+.ody-video--tall { max-width: 400px; aspect-ratio: 9 / 16; }
+.ody-video::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 55%, rgba(0,0,0,.55)); }
+.ody-video__play {
+  position: relative; z-index: 1;
+  width: 64px; height: 64px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,.94); box-shadow: var(--g-shadow-2);
+  transition: transform .15s;
+}
+.ody-video__play svg { width: 32px; height: 32px; fill: #1F1F1F; margin-left: 3px; }
+.ody-video:hover .ody-video__play { transform: scale(1.06); }
+.ody-video:focus-visible { outline: 2px solid var(--g-primary); outline-offset: 2px; }
+.ody-video__label { position: absolute; z-index: 1; left: 16px; bottom: 14px; color: #fff; font: 500 14px/1.2 'Google Sans', Roboto, sans-serif; }
+@media (prefers-reduced-motion: reduce) { .ody-video__play { transition: none; } }
+
+/* ── Desktop shell (Google Cloud / Drive / Gmail) ─────────────────────────────
+   Top bar and drawer sit on the canvas; the page content is a white rounded sheet; the search
+   pill is wide and centred; cards on the sheet are tonal tiles, as Drive shows files. Phones stay
+   full-bleed, like Google's phone apps. */
+@media (min-width: 960px) {
+  .v-main > div:first-child {
+    background: var(--g-surface);
+    border-radius: 16px;
+    margin: 8px 16px 16px 0;
+    min-height: calc(100vh - 48px - 24px);
+    overflow: hidden;
+  }
+  /* Drawer collapsed (Vuetify reports the layout offset inline): keep a left gutter too. */
+  .v-main[style*="--v-layout-left: 0px"] > div:first-child { margin-left: 16px; }
+  .v-main .bg-white, .v-main .bg-off-white { background-color: transparent !important; }
+
+  .v-app-bar .v-toolbar__content > .v-spacer { flex: 1 1 0; }
+  .v-app-bar .v-toolbar__content > .v-responsive {
+    flex: 0 1 720px; max-width: 720px !important; width: auto !important; margin-right: auto;
+  }
+
+  .v-main .v-card.v-card--link.v-card--variant-elevated:not(.v-dialog *),
+  .v-main .v-card--link:not(.v-dialog *) {
+    background: var(--g-container) !important;
+    box-shadow: none !important;
+    border-radius: 12px !important;
+  }
+  .v-main .v-card.v-card--link.v-card--variant-elevated:not(.v-dialog *):hover,
+  .v-main .v-card--link:not(.v-dialog *):hover { background: var(--g-container-high) !important; box-shadow: none !important; }
+  .v-main .v-card--link .v-img { border-radius: 8px 8px 0 0; }
+  /* Recipe header card: outlined on the sheet instead of floating. */
+  .v-main .v-card--flat.d-flex.flex-column.justify-center.align-center {
+    box-shadow: none !important;
+    border: 1px solid var(--g-container-high);
+  }
+}
+
+/* Top-bar logo: 28px, like the product icons in Google's app bars (Mealie renders it at 40px,
+   too big for its 48px bar). Search pill: 40px tall, text centred. */
+.v-app-bar .v-toolbar__content > a .v-img { width: 28px !important; height: 28px !important; }
+.v-app-bar .v-field { min-height: 40px !important; height: 40px; align-items: center; }
+.v-app-bar .v-field__field, .v-app-bar .v-field__prepend-inner { align-items: center !important; height: 40px; }
+.v-app-bar .v-field__input { min-height: 40px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+.v-app-bar .v-text-field { align-self: center; }
