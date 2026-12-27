@@ -21,7 +21,9 @@
 ## What you get
 
 - **Google look**: Gmail/Drive canvas, white content sheet on desktop, pill search, tonal "Compose" Create button,
-  Google Sans (self-hosted), light + dark.
+  Google Sans (self-hosted).
+- **Tema**: Auto · Claro · Escuro · **AMOLED** (pure black) picker at the bottom of the side menu
+  (`theme/theme-mode.js`, drives Mealie's own `vueuse-color-scheme`).
 - **Phones**: Material 3 bottom bar (Receitas · Pesquisar · Criar · Planeamento · Compras), full-width layout.
 - **Recipes**: "− Serves N +" stepper, quieter ingredient alternatives, whole header photo, tap-to-play videos.
 - **One-tap share import** from the installed web app, and a **Português | Original** switch for translated recipes.

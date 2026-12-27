@@ -495,3 +495,33 @@ body { -webkit-font-smoothing: antialiased; }
 .v-app-bar .v-field__field, .v-app-bar .v-field__prepend-inner { align-items: center !important; height: 40px; }
 .v-app-bar .v-field__input { min-height: 40px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
 .v-app-bar .v-text-field { align-self: center; }
+
+/* ── AMOLED: pure black dark mode (theme-mode.js puts .ody-amoled on <html>) ── */
+html.ody-amoled, html.ody-amoled body { background: #000 !important; }
+html.ody-amoled .v-theme--dark {
+  --g-bg: #000000;
+  --g-surface: #0C0C0C;
+  --g-container: #121212;
+  --g-container-high: #1C1C1C;
+  --g-outline: #2E2E2E;
+  --v-theme-background: 0,0,0;
+  --v-theme-surface: 12,12,12;
+  --v-theme-surface-bright: 28,28,28;
+  --v-theme-surface-light: 28,28,28;
+}
+
+/* ── Tema picker at the bottom of the side menu (theme-mode.js) ── */
+.ody-theme { padding: 12px 16px 16px; }
+.ody-theme__label { font: 500 12px/16px 'Google Sans', Roboto, sans-serif; color: var(--g-on-variant); margin-bottom: 8px; letter-spacing: .3px; }
+.ody-theme__group { display: flex; border: 1px solid var(--g-outline); border-radius: 18px; overflow: hidden; }
+.ody-theme__btn {
+  flex: 1 1 0; min-width: 0; height: 36px; padding: 0 4px;
+  border: 0; background: transparent; color: var(--g-on-surface); cursor: pointer;
+  font: 500 12px/1 'Google Sans', Roboto, sans-serif;
+}
+.ody-theme__btn + .ody-theme__btn { border-left: 1px solid var(--g-outline); }
+.ody-theme__btn[aria-pressed="true"] { background: var(--g-tonal); color: var(--g-on-tonal); }
+.ody-theme__btn:focus-visible { outline: 2px solid var(--g-primary); outline-offset: -2px; }
+/* Phone: the side menu is a temporary overlay; hide the bottom bar while it's open so the
+   menu's last items (and the Tema picker) aren't covered. */
+body:has(.v-navigation-drawer--temporary.v-navigation-drawer--active) .ody-bottom-nav { display: none !important; }
