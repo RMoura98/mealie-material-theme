@@ -306,6 +306,33 @@
       .catch(function () { pendingCopy[slug] = 'ready'; });
   }
 
+  // ⎘ (copy ingredients) in Portuguese mode copies what's on screen: the Portuguese lines with the
+  // current amounts, without the alternative asides. Original mode keeps Mealie's own copy.
+  document.addEventListener('click', function (e) {
+    if (!ptMode) return;
+    var btn = e.target.closest && e.target.closest('.v-main .v-btn--icon');
+    if (!btn || !btn.parentElement || !btn.parentElement.querySelector('h2')) return;
+    var col = btn.closest('.v-col');
+    var lines = col ? [].slice.call(col.querySelectorAll('.ingredient-list-item .ody-pt')).map(function (n) {
+      var c = n.cloneNode(true);
+      c.querySelectorAll('.ody-alt').forEach(function (x) { x.remove(); });
+      return c.textContent.replace(/\s+/g, ' ').trim();
+    }).filter(Boolean) : [];
+    if (!lines.length) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var text = lines.join('\n');
+    var done = function () {
+      var bar = document.createElement('div');
+      bar.className = 'ody-banner';
+      bar.textContent = odyT('Ingredientes copiados', 'Ingredients copied');
+      (document.querySelector('.v-application') || document.body).appendChild(bar);
+      setTimeout(function () { bar.remove(); }, 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, done);
+    else { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+           try { document.execCommand('copy'); } catch (x) {} ta.remove(); done(); }
+  }, true);
+
   function tick() {
     wrapAlternatives();
     formatAmounts();
