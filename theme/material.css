@@ -708,3 +708,17 @@ body:has(.v-navigation-drawer--temporary.v-navigation-drawer--active) .ody-botto
   font: 500 14px/1.4 'Google Sans', Roboto, sans-serif; box-shadow: var(--g-shadow-2);
 }
 body.ody-has-bottom-nav .ody-banner { bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+/* ── Whole-recipe Portuguese switch (translations.js) ─────────────────────────── */
+.ody-pt-src { display: none !important; }
+.ody-pt-switch {
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px; margin: 4px 0 12px;
+  border: 1px solid var(--g-outline); border-radius: 20px; background: transparent; cursor: pointer;
+  color: var(--g-primary); font: 500 14px 'Google Sans', Roboto, sans-serif;
+}
+.ody-pt-switch svg { width: 18px; height: 18px; fill: currentColor; }
+.ody-pt-switch[aria-pressed="true"] { background: var(--g-tonal); color: var(--g-on-tonal); border-color: transparent; }
+.ody-pt-switch:hover { background: var(--g-container-high); }
+.ody-pt-switch:focus-visible { outline: 2px solid var(--g-primary); outline-offset: 2px; }
+.ingredient-list-item .ody-pt { font-size: 1rem; line-height: 1.5; }
+.ingredient-list-item .ody-pt sup, .ingredient-list-item .ody-pt sub { font-size: .7em; }

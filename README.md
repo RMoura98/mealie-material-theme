@@ -20,7 +20,7 @@
 
 ## Language
 
-Everything the theme adds (bottom bar, rail labels, Create sheet, account card, Tema, translations)
+Everything the theme adds (bottom bar, rail labels, Create sheet, account card, Tema, translation switch)
 follows Mealie's own interface language: `theme/i18n.js` reads the `i18n_redirected` cookie that Mealie's
 language picker sets. English by default, Portuguese when Mealie is set to Português.
 
@@ -40,9 +40,10 @@ language picker sets. English by default, Portuguese when Mealie is set to Portu
 - **Ingredient icons**: a 3D food icon next to every ingredient (`theme/ingredient-icons.js`); the companion
   helper picks them and downloads only the ones used into `theme/food-icons/`.
 - **One-tap share import** from the installed web app.
-- **Inline translations**: recipes stay in their source language; for non-Portuguese ones the Portuguese
-  translation sits under the title, description, each ingredient, step and note, behind a translate icon,
-  the same way alternatives sit behind ⇄ (`theme/translations.js`, data from the companion helper).
+- **Whole-recipe translation switch**: recipes stay in their source language; on non-Portuguese ones a
+  "文A Show in Portuguese" button swaps the whole recipe (title, description, ingredients, steps, notes).
+  Portuguese ingredient lines are rebuilt from Mealie's live amount, so the servings stepper keeps working
+  (`theme/translations.js`). The ⋮ menu also offers "Copy in Portuguese".
 
 ## How it works
 

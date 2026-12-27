@@ -1,14 +1,19 @@
-/* Translations + alternatives, inline.
+/* Whole-recipe translation switch.
    Recipes stay in their source language. For a non-Portuguese recipe the companion helper stores a
-   European Portuguese translation in extras.mealie_chef_pt; this shows it as a quiet aside under the
-   title, description, each ingredient, each step (and section bar) and each note, behind a translate
-   icon. Alternatives ("(⇄ …)", or the older "(alternativa: …)") become an aside with the ⇄ swap
-   icon. Everything is matched by position, and re-applied when Mealie re-renders. */
+   European Portuguese translation in extras.mealie_chef_pt (texts + per-ingredient Portuguese parts).
+   A single "文A" button swaps the whole recipe: title, description, section titles, ingredients, steps
+   and notes. Portuguese ingredient lines are rebuilt from Mealie's live amount on every tick, so the
+   servings stepper keeps working. Mealie's own nodes are hidden, never edited (Mealie re-renders
+   them); our Portuguese nodes sit right after them. The choice is remembered per browser.
+   Also: alternatives as a ⇄ aside, metric amounts with a comma, "Copy in Portuguese" in the ⋮ menu. */
 (function () {
+  var KEY = 'ody-recipe-pt';
   var VIDEO_NOTE = 'Vídeo original';
   var TR_ICON = '<svg viewBox="0 -960 960 960" aria-hidden="true"><path d="m603-202-34 97q-4 11-14 18t-22 7q-20 0-32.5-16.5T496-133l152-402q5-11 15-18t22-7h30q12 0 22 7t15 18l152 403q8 19-4 35.5T868-80q-13 0-22.5-7T831-106l-34-96H603ZM362-401 188-228q-11 11-27.5 11.5T132-228q-11-11-11-28t11-28l174-174q-35-35-63.5-80T190-640h84q20 39 40 68t48 58q33-33 68.5-92.5T484-720H80q-17 0-28.5-11.5T40-760q0-17 11.5-28.5T80-800h240v-40q0-17 11.5-28.5T360-880q17 0 28.5 11.5T400-840v40h240q17 0 28.5 11.5T680-760q0 17-11.5 28.5T640-720h-76q-21 72-63 148t-83 116l96 98-30 82-122-125Zm266 129h144l-72-204-72 204Z"/></svg>';
   var HERO = '.v-main .v-card--flat.d-flex.flex-column.justify-center.align-center > .v-card-text';
   var cache = {};
+  var ptMode = false;
+  try { ptMode = localStorage.getItem(KEY) === '1'; } catch (e) {}
 
   function slugFromPath() {
     var m = location.pathname.match(/^\/g\/[^/]+\/r\/([^/?#]+)\/?$/);
@@ -25,25 +30,6 @@
         cache[slug] = t && !/^pt/.test(t.lang || '') && t.ingredients ? { t: t, r: j } : false;
       })
       .catch(function () { cache[slug] = false; });
-  }
-
-  function aside(text) {
-    var s = document.createElement('span');
-    s.className = 'ody-tr';
-    s.setAttribute('lang', 'pt-PT');
-    s.innerHTML = TR_ICON;
-    s.appendChild(document.createTextNode(text));
-    return s;
-  }
-
-  // Append (once) a translation aside as the last child of `host`.
-  function put(host, text, key) {
-    if (!host || !text) return;
-    var have = host.querySelector(':scope > .ody-tr[data-k="' + key + '"]');
-    if (have) return;
-    var s = aside(text);
-    s.dataset.k = key;
-    host.appendChild(s);
   }
 
   // "(⇄ x)" / "(alternativa: x)" / "(alternative: x)" -> <span class="ody-alt">x</span> (balanced parens).
@@ -77,57 +63,6 @@
     });
   }
 
-  function translate(t, r) {
-    // Title + description in the header card.
-    document.querySelectorAll(HERO).forEach(function (card) {
-      var title = card.querySelector('.v-card-title');
-      if (title && t.name && t.name.trim() !== (r.name || '').trim() && !(title.nextElementSibling && title.nextElementSibling.classList.contains('ody-tr'))) {
-        var s = aside(t.name); s.classList.add('ody-tr--title');
-        title.parentNode.insertBefore(s, title.nextSibling);
-      }
-      put(card.querySelector(':scope > .my-3'), t.description, 'desc');
-    });
-    // Ingredients (each rendering of the list, by position) and their section titles.
-    var titles = {};
-    (r.recipeIngredient || []).forEach(function (ing, i) {
-      if (ing.title && t.ingredient_titles && t.ingredient_titles[i]) titles[ing.title.trim()] = t.ingredient_titles[i];
-    });
-    document.querySelectorAll('.v-main .v-col').forEach(function (col) {
-      col.querySelectorAll(':scope .ingredient-list-item').forEach(function (item, i) {
-        var title = item.querySelector('.v-list-item-title');
-        put(title, (t.ingredients || [])[i], 'i');
-      });
-      col.querySelectorAll('*').forEach(function (el) {
-        if (el.children.length || el.closest('.ingredient-list-item, .ody-tr, .list-group-item')) return;
-        var tr = titles[el.textContent.trim()];
-        if (tr && !(el.nextElementSibling && el.nextElementSibling.classList.contains('ody-tr'))) {
-          var s = aside(tr); s.classList.add('ody-tr--section');
-          el.parentNode.insertBefore(s, el.nextSibling);
-        }
-      });
-    });
-    // Steps and their section bars.
-    document.querySelectorAll('.v-main section').forEach(function (sec) {
-      sec.querySelectorAll('.list-group-item').forEach(function (g, i) {
-        put(g.querySelector('.v-card-text.markdown .markdown') || g.querySelector('.v-card-text'), (t.instructions || [])[i], 's');
-        var bar = g.querySelector('.section-title-text');
-        put(bar, (t.step_titles || [])[i], 'b');
-      });
-    });
-    // Notes: match by the source text, then add the translation after it.
-    var notes = (r.notes || []).filter(function (n) { return n.title !== VIDEO_NOTE; });
-    (t.notes || []).forEach(function (tn, i) {
-      var src = notes[i];
-      if (!src) return;
-      document.querySelectorAll('.v-main h3, .v-main h4, .v-main .v-card-title, .v-main p, .v-main .markdown').forEach(function (el) {
-        if (el.closest('.ody-tr, .list-group-item, .ingredient-list-item')) return;
-        var txt = el.textContent.trim();
-        if (src.text && tn.text && txt === src.text.trim()) put(el, tn.text, 'n');
-        else if (src.title && tn.title && txt === src.title.trim() && el.children.length === 0) put(el, tn.title, 'nt');
-      });
-    });
-  }
-
   // Metric amounts (units set to "no fraction" in Mealie: g, ml, oz, lb) come out as "45.8" / "9.17";
   // show them the Portuguese way: comma, 1 decimal under 100, whole numbers from 100 up.
   // Edits the text node in place so Mealie can still update it when the servings change.
@@ -141,6 +76,139 @@
       var out = v >= 100 ? String(Math.round(v)) : (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '').replace('.', ',');
       if (out !== raw) node.nodeValue = out;
     });
+  }
+
+  // ── Portuguese mode ─────────────────────────────────────────────────────────
+  // Show text/html instead of `src`: hide src, keep one .ody-pt sibling right after it.
+  function swap(src, text, html) {
+    if (!src) return;
+    var pt = src.nextElementSibling && src.nextElementSibling.classList.contains('ody-pt') ? src.nextElementSibling : null;
+    if (!ptMode || (!text && !html)) {
+      src.classList.remove('ody-pt-src');
+      if (pt) pt.remove();
+      return;
+    }
+    src.classList.add('ody-pt-src');
+    if (!pt) {
+      pt = document.createElement(src.tagName === 'SPAN' ? 'span' : 'div');
+      // Same classes as the original (bold section titles, headline sizes…), plus our marker.
+      pt.className = src.className.replace(/\body-pt-src\b/, '').trim() + ' ody-pt';
+      pt.setAttribute('lang', 'pt-PT');
+      src.parentNode.insertBefore(pt, src.nextSibling);
+    }
+    if (html != null) { if (pt.innerHTML !== html) pt.innerHTML = html; }
+    else if (pt.textContent !== text) pt.textContent = text;
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // "3", "1⁄4", "1 1⁄2", "45,8" -> number (only to choose singular/plural).
+  function amountValue(el) {
+    var t = (el.textContent || '').replace(',', '.').replace(/\s+/g, ' ').trim();
+    var m = t.match(/^(\d+(?:\.\d+)?)?\s*(?:(\d+)⁄(\d+))?$/);
+    if (!m) return 2;
+    return (m[1] ? parseFloat(m[1]) : 0) + (m[2] ? parseFloat(m[2]) / parseFloat(m[3]) : 0);
+  }
+
+  // One ingredient line in Portuguese, from Mealie's current (scaled) amount + the stored parts.
+  function ptIngredient(item, part, line) {
+    var box = item.querySelector('.ingredient-item');
+    if (!box) return;
+    var html;
+    if (part && part.q) {
+      var qty = box.querySelector(':scope > .d-inline:not(.text-bold)');
+      var v = qty ? amountValue(qty) : 2, plural = v > 1;
+      var words = [];
+      if (part.metric) {
+        var unitNode = [].slice.call(box.childNodes).filter(function (n) { return n.nodeType === 3 && n.nodeValue.trim(); })[0];
+        words.push(esc(unitNode ? unitNode.nodeValue.trim() : ''), esc(part.food));
+      } else if (part.unit) {
+        words.push(esc(plural && part.unit_pl ? part.unit_pl : part.unit), 'de', esc(part.food));
+      } else {
+        words.push(esc(plural && part.food_pl ? part.food_pl : part.food));
+      }
+      var qp = qty && (qty.querySelector('p') || qty);       // amount without Mealie's <p> wrapper
+      html = (qp ? qp.innerHTML : '') + ' ' + words.filter(Boolean).join(' ') + (part.note ? ', ' + esc(part.note) : '');
+    } else {
+      html = esc(line || '');
+    }
+    if (part && part.alt) html += '<span class="ody-alt">' + esc(part.alt) + '</span>';
+    swap(box, null, html);
+  }
+
+  function applyPt(t, r) {
+    document.querySelectorAll(HERO).forEach(function (card) {
+      swap(card.querySelector('.v-card-title'), t.name);
+      swap(card.querySelector(':scope > .my-3'), t.description);
+    });
+    var titles = {};
+    (r.recipeIngredient || []).forEach(function (ing, i) {
+      if (ing.title && t.ingredient_titles && t.ingredient_titles[i]) titles[ing.title.trim()] = t.ingredient_titles[i];
+    });
+    document.querySelectorAll('.v-main .v-col').forEach(function (col) {
+      col.querySelectorAll(':scope .ingredient-list-item').forEach(function (item, i) {
+        ptIngredient(item, (t.parts || [])[i], (t.ingredients || [])[i]);
+      });
+      col.querySelectorAll('*').forEach(function (el) {
+        if (el.children.length || el.closest('.ingredient-list-item, .ody-pt, .list-group-item')) return;
+        var tr = titles[(el.textContent || '').trim()];
+        if (tr) swap(el, tr);
+      });
+    });
+    document.querySelectorAll('.v-main section').forEach(function (sec) {
+      sec.querySelectorAll('.list-group-item').forEach(function (g, i) {
+        swap(g.querySelector('.v-card-text.markdown .markdown'), (t.instructions || [])[i]);
+        swap(g.querySelector('.section-title-text .v-toolbar-title__placeholder'), (t.step_titles || [])[i]);
+      });
+    });
+    var notes = (r.notes || []).filter(function (n) { return n.title !== VIDEO_NOTE; });
+    (t.notes || []).forEach(function (tn, i) {
+      var src = notes[i];
+      if (!src) return;
+      document.querySelectorAll('.v-main h3, .v-main h4, .v-main .v-card-title, .v-main p, .v-main .markdown').forEach(function (el) {
+        if (el.classList.contains('ody-pt') || el.closest('.ody-pt, .list-group-item, .ingredient-list-item')) return;
+        var txt = (el.textContent || '').trim();
+        if (src.text && tn.text && txt === src.text.trim()) swap(el, tn.text);
+        else if (src.title && tn.title && txt === src.title.trim() && el.children.length === 0) swap(el, tn.title);
+      });
+    });
+  }
+
+  function clearPt() {
+    document.querySelectorAll('.ody-pt').forEach(function (n) { n.remove(); });
+    document.querySelectorAll('.ody-pt-src').forEach(function (n) { n.classList.remove('ody-pt-src'); });
+  }
+
+  function findRow() {
+    var rows = document.querySelectorAll('.v-main .v-card-text > .v-row');
+    for (var i = 0; i < rows.length; i++) if (rows[i].querySelector('form.v-form') && rows[i].offsetParent !== null) return rows[i];
+    return null;
+  }
+
+  // The switch: one button above the ingredients/steps.
+  function ensureSwitch() {
+    var row = findRow();
+    if (!row) return;
+    var btn = row.parentElement.querySelector(':scope > .ody-pt-switch');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ody-pt-switch';
+      btn.addEventListener('click', function () {
+        ptMode = !ptMode;
+        try { localStorage.setItem(KEY, ptMode ? '1' : '0'); } catch (e) {}
+        if (!ptMode) clearPt();
+        tick();
+      });
+      row.parentElement.insertBefore(btn, row);
+    }
+    var label = ptMode ? odyT('Ver original', 'Show original') : odyT('Ver em português', 'Show in Portuguese');
+    if (btn.dataset.label !== label) {
+      btn.dataset.label = label;
+      btn.innerHTML = TR_ICON + '<span></span>';
+      btn.querySelector('span').textContent = label;
+    }
+    btn.setAttribute('aria-pressed', String(ptMode));
   }
 
   // ⋮ menu on a recipe: "Copy in Portuguese" under Duplicate. Mealie duplicates the recipe; the copy
@@ -241,14 +309,15 @@
   function tick() {
     wrapAlternatives();
     formatAmounts();
-    var sNow = slugFromPath();
-    if (sNow) watchCopy(sNow);
-    var s0 = slugFromPath();
-    if (s0 && cache[s0]) addCopyItem(s0, cache[s0]);
     var slug = slugFromPath();
     if (!slug) return;
+    watchCopy(slug);
     if (!(slug in cache)) { load(slug); return; }
-    if (cache[slug]) translate(cache[slug].t, cache[slug].r);
+    var data = cache[slug];
+    if (!data) return;
+    addCopyItem(slug, data);
+    ensureSwitch();
+    if (ptMode) applyPt(data.t, data.r);
   }
-  setInterval(tick, 600);
+  setInterval(tick, 500);
 })();
