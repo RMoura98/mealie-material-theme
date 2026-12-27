@@ -139,7 +139,7 @@ body { -webkit-font-smoothing: antialiased; }
 .v-navigation-drawer .v-list-item--active > .v-list-item__overlay { opacity: 0 !important; }
 
 /* Create = Gmail "Compose": tonal, 16px-rounded, a touch of elevation. */
-.v-navigation-drawer .v-btn.bg-background-darken-1 {
+.v-navigation-drawer .v-navigation-drawer__content > .v-btn {
   background: var(--g-tonal) !important;
   color: var(--g-on-tonal) !important;
   border-radius: 16px !important;
@@ -149,8 +149,8 @@ body { -webkit-font-smoothing: antialiased; }
   font-weight: 500 !important;
   transition: box-shadow .2s;
 }
-.v-navigation-drawer .v-btn.bg-background-darken-1:hover { box-shadow: var(--g-shadow-2) !important; }
-.v-navigation-drawer .v-btn.bg-background-darken-1 .v-icon { color: var(--g-on-tonal) !important; }
+.v-navigation-drawer .v-navigation-drawer__content > .v-btn:hover { box-shadow: var(--g-shadow-2) !important; }
+.v-navigation-drawer .v-navigation-drawer__content > .v-btn .v-icon { color: var(--g-on-tonal) !important; }
 
 /* ── Buttons ────────────────────────────────────────────────────────────── */
 .v-btn {
@@ -463,8 +463,6 @@ body { -webkit-font-smoothing: antialiased; }
     min-height: calc(100vh - 48px - 24px);
     overflow: hidden;
   }
-  /* Drawer collapsed (Vuetify reports the layout offset inline): keep a left gutter too. */
-  .v-main[style*="--v-layout-left: 0px"] > div:first-child { margin-left: 16px; }
   .v-main .bg-white, .v-main .bg-off-white { background-color: transparent !important; }
 
   .v-app-bar .v-toolbar__content > .v-spacer { flex: 1 1 0; }
@@ -525,3 +523,72 @@ html.ody-amoled .v-theme--dark {
 /* Phone: the side menu is a temporary overlay; hide the bottom bar while it's open so the
    menu's last items (and the Tema picker) aren't covered. */
 body:has(.v-navigation-drawer--temporary.v-navigation-drawer--active) .ody-bottom-nav { display: none !important; }
+
+/* ── Desktop: centred search, collapsed menu = icon rail (Google Cloud) ───────── */
+@media (min-width: 960px) {
+  .v-app-bar .v-toolbar__content { position: relative; }
+  .v-app-bar .v-toolbar__content > .v-responsive {
+    position: absolute !important; left: 50%; transform: translateX(-50%);
+    width: min(720px, calc(100% - 560px)) !important; max-width: none !important; margin: 0 !important;
+  }
+  /* Mealie slides the closed drawer off-screen; keep 72px of it as a rail instead. */
+  .v-navigation-drawer:not(.v-navigation-drawer--active):not(.v-navigation-drawer--temporary) {
+    transform: none !important; width: 72px !important;
+  }
+  .v-main[style*="--v-layout-left: 0px"] { padding-left: 72px !important; }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-navigation-drawer__content > a.v-list-item,
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-navigation-drawer__content > .v-divider,
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item-title,
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item__append,
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-group__items,
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item__spacer { display: none !important; }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list { padding: 8px 0 !important; }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item {
+    width: 56px; min-height: 32px !important; margin: 4px auto !important; padding: 4px 0 !important;
+    justify-content: center; grid-template-columns: 1fr !important;
+  }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item { display: flex !important; }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item__prepend { margin: 0 auto !important; width: auto !important; }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item__content { display: none !important; }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item__prepend > .v-icon { margin: 0 !important; }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-navigation-drawer__content > .v-btn {
+    width: 56px !important; min-width: 0 !important; height: 56px !important; padding: 0 !important;
+    margin: 12px auto 4px !important; display: flex; font-size: 0 !important;
+  }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-navigation-drawer__content > .v-btn .v-icon { margin: 0 !important; font-size: 24px; }
+  /* The avatar is in the top bar on desktop; the drawer's profile row would repeat it. */
+  .v-navigation-drawer .v-navigation-drawer__content > a.v-list-item:first-of-type { display: none; }
+  .v-navigation-drawer .v-navigation-drawer__content > a.v-list-item:first-of-type + .v-divider { display: none; }
+}
+
+/* ── Top-bar avatar + account card (topbar.js) ─────────────────────────────── */
+.v-app-bar .ody-logout { display: none !important; }
+.ody-avatar {
+  width: 40px; height: 40px; margin: 0 4px 0 8px; padding: 4px; border: 0; border-radius: 50%;
+  background: transparent; cursor: pointer; display: grid; place-items: center; flex: 0 0 auto;
+}
+.ody-avatar:hover { background: var(--g-container-high); }
+.ody-avatar:focus-visible { outline: 2px solid var(--g-primary); }
+.ody-avatar__img {
+  display: grid; place-items: center; border-radius: 50%; overflow: hidden;
+  background: var(--g-primary); color: #fff; font: 500 15px 'Google Sans', Roboto, sans-serif;
+}
+.ody-avatar__img img { width: 100%; height: 100%; object-fit: cover; }
+.ody-account__hello + * { margin-top: 16px; }
+.ody-account {
+  position: fixed; top: 56px; right: 12px; z-index: 2400; width: min(380px, calc(100vw - 24px));
+  padding: 16px 16px 20px; border-radius: 28px; text-align: center;
+  background: var(--g-container); color: var(--g-on-surface); box-shadow: var(--g-shadow-2);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-family: 'Google Sans', Roboto, sans-serif;
+}
+.ody-account__email { font-size: 14px; font-weight: 500; color: var(--g-on-variant); margin-bottom: 12px; }
+.ody-account .ody-avatar__img { font-size: 30px; }
+.ody-account__hello { font-size: 22px; margin: 10px 0 0; }
+.ody-account__btn {
+  width: 100%; min-height: 40px; margin-top: 8px; border-radius: 20px; border: 0; cursor: pointer;
+  background: var(--g-surface); color: var(--g-on-surface); font: 500 14px 'Google Sans', Roboto, sans-serif;
+}
+.ody-account__btn--outline { width: auto; padding: 0 24px; border: 1px solid var(--g-outline); background: transparent; color: var(--g-primary); }
+.ody-account__btn:hover { background: var(--g-container-high); }
+.ody-account .ody-theme { width: 100%; padding: 8px 0 0; text-align: left; }

@@ -1,4 +1,5 @@
-/* Tema: Automático · Claro · Escuro · AMOLED, at the bottom of the side menu.
+/* Tema: Automático · Claro · Escuro · AMOLED, shown in the account card (topbar.js calls
+   window.odyBuildThemePicker).
    Mealie keeps light/dark in localStorage "vueuse-color-scheme" (auto | light | dark, via
    @vueuse/useDark), which switches Vuetify's theme; material.css styles both. AMOLED is dark plus
    the html class "ody-amoled" (pure black surfaces), remembered in "ody-amoled". A change reloads
@@ -60,15 +61,12 @@
     return box;
   }
 
-  function tick() {
-    applyChrome();
-    var drawer = document.querySelector('.v-navigation-drawer .v-navigation-drawer__content');
-    if (!drawer) return;
-    var box = drawer.querySelector(':scope > .ody-theme');
-    if (!box) { box = build(); drawer.appendChild(box); }
+  window.odyBuildThemePicker = function () {
+    var box = build();
     box.querySelectorAll('.ody-theme__btn').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.mode === current()));
     });
-  }
-  setInterval(tick, 700);
+    return box;
+  };
+  setInterval(applyChrome, 1000);
 })();
