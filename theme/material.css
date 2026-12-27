@@ -49,9 +49,9 @@
 
 .v-theme--dark {
   --g-bg: #1B1B1B;
-  --g-surface: #282A2C;
-  --g-container: #282A2C;
-  --g-container-high: #333537;
+  --g-surface: #131314;
+  --g-container: #1E1F20;
+  --g-container-high: #282A2C;
   --g-on-surface: #E3E3E3;
   --g-on-variant: #C4C7C5;
   --g-outline: #444746;
@@ -64,9 +64,9 @@
   --g-shadow-2: 0 1px 2px 0 rgba(0,0,0,.30), 0 2px 6px 2px rgba(0,0,0,.15);
 
   --v-theme-background: 27,27,27;
-  --v-theme-surface: 40,42,44;
-  --v-theme-surface-bright: 51,53,55;
-  --v-theme-surface-light: 51,53,55;
+  --v-theme-surface: 30,31,32;
+  --v-theme-surface-bright: 40,42,44;
+  --v-theme-surface-light: 40,42,44;
   --v-theme-on-surface: 227,227,227;
   --v-theme-on-background: 227,227,227;
   --v-theme-surface-variant: 196,199,197;
@@ -640,3 +640,15 @@ body:has(.v-navigation-drawer--temporary.v-navigation-drawer--active) .ody-botto
 .ody-sheet__icon svg { width: 24px; height: 24px; fill: currentColor; }
 .ody-sheet__text b { display: block; font-size: 16px; font-weight: 500; }
 .ody-sheet__text span { display: block; font-size: 13px; color: var(--g-on-variant); margin-top: 2px; }
+
+/* ── Organizer pages (categories / tags / tools) and Mealie's "success" buttons ── */
+/* Letter group headers: Mealie paints them with the page background, which shows as dark bars
+   on the content sheet. Make them a quiet blue label over a hairline, like Google Contacts. */
+.v-main section > .v-card.bg-background { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+.v-main section > .v-card.bg-background > .v-card-title { color: var(--g-primary) !important; }
+/* Organizer cards: drop Mealie's coloured left edge; they're tonal tiles like recipe cards. */
+.v-main .v-card.left-border { border-left: 0 !important; }
+/* Create / Save use Mealie's green "success"; Google uses the primary colour for these. */
+.v-btn.bg-success { background: var(--g-primary) !important; color: var(--v-theme-on-primary, #fff) !important; }
+.v-theme--dark .v-btn.bg-success { color: #062E6F !important; }
+.v-btn.bg-success .v-icon { color: inherit !important; }
