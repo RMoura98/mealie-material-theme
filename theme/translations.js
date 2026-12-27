@@ -128,8 +128,24 @@
     });
   }
 
+  // Metric amounts (units set to "no fraction" in Mealie: g, ml, oz, lb) come out as "45.8" / "9.17";
+  // show them the Portuguese way: comma, 1 decimal under 100, whole numbers from 100 up.
+  // Edits the text node in place so Mealie can still update it when the servings change.
+  function formatAmounts() {
+    document.querySelectorAll('.v-main .ingredient-list-item .d-inline > p').forEach(function (p) {
+      var node = p.firstChild;
+      if (!node || node.nodeType !== 3) return;
+      var raw = node.nodeValue.trim();
+      if (!/^\d+\.\d+$/.test(raw)) return;
+      var v = parseFloat(raw);
+      var out = v >= 100 ? String(Math.round(v)) : (Math.round(v * 10) / 10).toFixed(1).replace(/\.0$/, '').replace('.', ',');
+      if (out !== raw) node.nodeValue = out;
+    });
+  }
+
   function tick() {
     wrapAlternatives();
+    formatAmounts();
     var slug = slugFromPath();
     if (!slug) return;
     if (!(slug in cache)) { load(slug); return; }
