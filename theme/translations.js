@@ -143,9 +143,80 @@
     });
   }
 
+  // ⋮ menu on a recipe: "Copy in Portuguese" under Duplicate. Mealie duplicates the recipe; the copy
+  // gets the stored translation, and the companion helper (which sees it as a new, Portuguese-source
+  // recipe) then structures its ingredients so it scales. Photo, video, tags and times carry over.
+  function addCopyItem(slug, data) {
+    document.querySelectorAll('.v-overlay--active .v-list').forEach(function (list) {
+      if (list.querySelector('.ody-copy-pt')) return;
+      var dup = [].slice.call(list.querySelectorAll('.v-list-item')).filter(function (i) {
+        return /^(Duplicate|Duplicar)$/i.test((i.querySelector('.v-list-item-title') || i).textContent.trim());
+      })[0];
+      if (!dup) return;
+      var item = dup.cloneNode(true);           // same look; the clone carries none of Vue's handlers
+      item.classList.add('ody-copy-pt');
+      item.querySelector('.v-list-item-title').textContent = odyT('Cópia em português', 'Copy in Portuguese');
+      var svg = item.querySelector('svg');
+      if (svg) { svg.setAttribute('viewBox', '0 -960 960 960'); svg.innerHTML = TR_ICON.replace(/^<svg[^>]*>|<\/svg>$/g, ''); }
+      item.addEventListener('click', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        copyInPortuguese(slug, data, item);
+      });
+      dup.parentNode.insertBefore(item, dup.nextSibling);
+    });
+  }
+
+  function copyInPortuguese(slug, data, item) {
+    var t = data.t;
+    var title = item.querySelector('.v-list-item-title');
+    title.textContent = odyT('A criar cópia…', 'Creating copy…');
+    item.style.pointerEvents = 'none';
+    var api = function (method, path, body) {
+      return fetch('/api' + path, { method: method, credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    };
+    api('POST', '/recipes/' + encodeURIComponent(slug) + '/duplicate', { name: t.name || data.r.name })
+      .then(function (copy) {
+        var ings = (copy.recipeIngredient || []).map(function (ing, i) {
+          var line = (t.ingredients || [])[i] || ing.display || '';
+          return Object.assign({}, ing, { quantity: 0, unit: null, food: null, note: line, originalText: line,
+            title: (t.ingredient_titles || [])[i] || ing.title || '' });
+        });
+        var steps = (copy.recipeInstructions || []).map(function (st, i) {
+          return Object.assign({}, st, { text: (t.instructions || [])[i] || st.text,
+            title: (t.step_titles || [])[i] != null ? t.step_titles[i] : st.title });
+        });
+        var video = (copy.notes || []).filter(function (n) { return n.title === VIDEO_NOTE; });
+        var rest = (copy.notes || []).filter(function (n) { return n.title !== VIDEO_NOTE; });
+        var notes = video.concat(rest.map(function (n, i) {
+          var tn = (t.notes || [])[i] || {};
+          return Object.assign({}, n, { title: tn.title || n.title, text: tn.text || n.text });
+        }));
+        var extras = Object.assign({}, copy.extras || {});
+        // Let the helper treat it as new (Portuguese source); keep photo/video/tags/times as they are.
+        ['mealie_chef', 'mealie_chef_v2', 'mealie_chef_pt', 'mealie_chef_icons', 'mealie_chef_original']
+          .forEach(function (k) { delete extras[k]; });
+        extras.mealie_chef_pt_copy_of = slug;
+        return api('PATCH', '/recipes/' + encodeURIComponent(copy.slug), {
+          description: t.description || copy.description, recipeIngredient: ings,
+          recipeInstructions: steps, notes: notes, extras: extras });
+      })
+      .then(function (done) {
+        history.pushState({}, '', location.pathname.replace(/\/r\/[^/]+\/?$/, '/r/' + done.slug));
+        dispatchEvent(new PopStateEvent('popstate', { state: history.state }));
+      })
+      .catch(function (e) {
+        title.textContent = odyT('Não foi possível criar a cópia', 'Could not create the copy') + ' (' + e.message + ')';
+        item.style.pointerEvents = '';
+      });
+  }
+
   function tick() {
     wrapAlternatives();
     formatAmounts();
+    var s0 = slugFromPath();
+    if (s0 && cache[s0]) addCopyItem(s0, cache[s0]);
     var slug = slugFromPath();
     if (!slug) return;
     if (!(slug in cache)) { load(slug); return; }
