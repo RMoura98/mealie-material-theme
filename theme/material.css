@@ -592,3 +592,51 @@ body:has(.v-navigation-drawer--temporary.v-navigation-drawer--active) .ody-botto
 .ody-account__btn--outline { width: auto; padding: 0 24px; border: 1px solid var(--g-outline); background: transparent; color: var(--g-primary); }
 .ody-account__btn:hover { background: var(--g-container-high); }
 .ody-account .ody-theme { width: 100%; padding: 8px 0 0; text-align: left; }
+
+/* ── Rail = Material 3 navigation rail: icon in a 56×32 pill, short label below ── */
+@media (min-width: 960px) {
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item {
+    flex-direction: column !important; align-items: center; width: 72px !important; min-height: 56px !important;
+    margin: 2px 0 !important; padding: 0 !important; border-radius: 0 !important; background: transparent !important;
+    box-shadow: none !important; gap: 4px;
+  }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item > .v-list-item__overlay,
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item > .v-list-item__underlay { display: none !important; }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item__prepend {
+    width: 56px !important; height: 32px; border-radius: 16px; display: grid !important; place-items: center;
+    transition: background-color .2s;
+  }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item:hover .v-list-item__prepend { background: var(--g-container-high); }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item--active .v-list-item__prepend { background: var(--g-nav-active); }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item[data-ody-short]::after {
+    content: attr(data-ody-short);
+    /* Vuetify uses ::after as an invisible, absolutely placed focus ring; reclaim it as the label. */
+    position: static !important; opacity: 1 !important; border: 0 !important; inset: auto !important;
+    pointer-events: none; display: block; width: 100%; text-align: center;
+    font: 500 12px/16px 'Google Sans', Roboto, sans-serif; letter-spacing: .2px;
+    color: var(--g-on-variant); white-space: nowrap;
+  }
+  .v-navigation-drawer:not(.v-navigation-drawer--active) .v-list-item--active[data-ody-short]::after { color: var(--g-on-surface); font-weight: 700; }
+}
+.v-navigation-drawer .v-list-item__prepend svg { fill: currentColor; }
+
+/* ── Criar sheet (bottom-nav.js): Link ou vídeo · Foto da receita · Escrever à mão ── */
+.ody-sheet-scrim { position: fixed; inset: 0; z-index: 2390; background: rgba(0,0,0,.32); }
+.ody-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 2400;
+  padding: 8px 8px calc(16px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0;
+  background: var(--g-container); color: var(--g-on-surface); box-shadow: var(--g-shadow-2);
+  font-family: 'Google Sans', Roboto, sans-serif;
+}
+.ody-sheet__handle { width: 32px; height: 4px; border-radius: 2px; background: var(--g-outline); margin: 8px auto 12px; }
+.ody-sheet__title { font-size: 16px; font-weight: 500; padding: 0 16px 8px; }
+.ody-sheet__item {
+  display: flex; align-items: center; gap: 16px; width: 100%; min-height: 64px; padding: 8px 16px;
+  border: 0; border-radius: 16px; background: transparent; color: inherit; text-align: left; cursor: pointer;
+  font: inherit;
+}
+.ody-sheet__item:hover, .ody-sheet__item:focus-visible { background: var(--g-container-high); outline: none; }
+.ody-sheet__icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--g-tonal); color: var(--g-on-tonal); flex: 0 0 auto; }
+.ody-sheet__icon svg { width: 24px; height: 24px; fill: currentColor; }
+.ody-sheet__text b { display: block; font-size: 16px; font-weight: 500; }
+.ody-sheet__text span { display: block; font-size: 13px; color: var(--g-on-variant); margin-top: 2px; }

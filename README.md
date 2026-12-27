@@ -26,7 +26,10 @@
   avatar sits top-right (`theme/topbar.js`) with a card for the profile, **Tema** and sign-out.
 - **Tema**: Auto · Claro · Escuro · **AMOLED** (pure black), in the account card (`theme/theme-mode.js`,
   drives Mealie's own `vueuse-color-scheme`).
-- **Phones**: Material 3 bottom bar (Receitas · Pesquisar · Criar · Planeamento · Compras), full-width layout.
+- **Phones**: Material 3 bottom bar (Receitas · Pesquisar · Criar · Planeamento · Compras), full-width layout;
+  **Criar** opens a bottom sheet: Link ou vídeo · Foto da receita (AI import, camera or gallery) · Escrever à mão.
+- **Side menu**: one icon set (Material Symbols Rounded) and, collapsed on desktop, a Material 3 navigation
+  rail with short labels (`theme/nav-icons.js`).
 - **Recipes**: "− Serves N +" stepper, quieter ingredient alternatives, whole header photo, tap-to-play videos.
 - **One-tap share import** from the installed web app, and a **Português | Original** switch for translated recipes.
 

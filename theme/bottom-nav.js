@@ -15,7 +15,7 @@
   var ITEMS = [
     { label: 'Receitas', icon: 'book', href: '/g/' + GROUP, match: /^\/g\/[^/]+\/?$|^\/g\/[^/]+\/r\/(?!create)/ },
     { label: 'Pesquisar', icon: 'search', search: true },
-    { label: 'Criar', icon: 'add', href: '/g/' + GROUP + '/r/create/url', match: /\/r\/create/ },
+    { label: 'Criar', icon: 'add', sheet: true, match: /\/r\/create/ },
     { label: 'Planeamento', icon: 'calendar', href: '/household/mealplan/planner/view', match: /^\/household\/mealplan/ },
     { label: 'Compras', icon: 'cart', href: '/shopping-lists', match: /^\/shopping-lists/ }
   ];
@@ -36,6 +36,48 @@
     document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', code: 'Slash', bubbles: true }));
   }
 
+  // "Criar": a Material bottom sheet with the three ways in. Photo = Mealie's AI import
+  // (/r/create/ai), which reads photos with the AI provider (Claude); camera or gallery.
+  var SHEET = [
+    ['/g/' + GROUP + '/r/create/url', 'M10 17H7q-2.075 0-3.537-1.463T2 12t1.463-3.537T7 7h3v2H7q-1.25 0-2.125.875T4 12t.875 2.125T7 15h3zm-2-4v-2h8v2zm6 4v-2h3q1.25 0 2.125-.875T20 12t-.875-2.125T17 9h-3V7h3q2.075 0 3.538 1.463T22 12t-1.463 3.538T17 17z',
+     'Link ou vídeo', 'TikTok, Instagram, YouTube ou um site de receitas'],
+    ['/g/' + GROUP + '/r/create/ai', 'M12 17.5q1.875 0 3.188-1.312T16.5 13t-1.312-3.187T12 8.5 8.813 9.813 7.5 13t1.313 3.188T12 17.5m0-2q-1.05 0-1.775-.725T9.5 13t.725-1.775T12 10.5t1.775.725T14.5 13t-.725 1.775T12 15.5M4 21q-.825 0-1.412-.587T2 19V7q0-.825.588-1.412T4 5h3.15L9 3h6l1.85 2H20q.825 0 1.413.588T22 7v12q0 .825-.587 1.413T20 21z',
+     'Foto da receita', 'Tira uma foto ou escolhe uma imagem: a IA lê-a'],
+    ['/g/' + GROUP + '/r/create/new', 'M5 19h1.425L16.2 9.225 14.775 7.8 5 17.575zm-2 2v-4.25L16.2 3.575q.3-.275.663-.425t.762-.15t.775.15t.65.45L20.425 5q.3.275.437.65T21 6.4q0 .4-.138.763t-.437.662L7.25 21zM15.475 8.525l-.7-.725L16.2 9.225z',
+     'Escrever à mão', 'Começa uma receita em branco']
+  ];
+
+  function closeSheet() {
+    document.querySelectorAll('.ody-sheet, .ody-sheet-scrim').forEach(function (n) { n.remove(); });
+  }
+
+  function openSheet() {
+    closeSheet();
+    var host = document.querySelector('.v-application') || document.body;
+    var scrim = document.createElement('div');
+    scrim.className = 'ody-sheet-scrim';
+    scrim.addEventListener('click', closeSheet);
+    var sheet = document.createElement('div');
+    sheet.className = 'ody-sheet';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-label', 'Criar receita');
+    sheet.innerHTML = '<div class="ody-sheet__handle"></div><div class="ody-sheet__title">Nova receita</div>';
+    SHEET.forEach(function (o) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ody-sheet__item';
+      b.innerHTML = '<span class="ody-sheet__icon">' + svg(o[1]) + '</span><span class="ody-sheet__text"><b></b><span></span></span>';
+      b.querySelector('b').textContent = o[2];
+      b.querySelector('.ody-sheet__text span').textContent = o[3];
+      b.addEventListener('click', function () { closeSheet(); go(o[0]); sync(); });
+      sheet.appendChild(b);
+    });
+    host.appendChild(scrim);
+    host.appendChild(sheet);
+    sheet.querySelector('button').focus();
+  }
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
+
   function build() {
     var nav = document.createElement('nav');
     nav.className = 'ody-bottom-nav';
@@ -48,7 +90,7 @@
       a.querySelector('.ody-bottom-nav__label').textContent = it.label;
       a.addEventListener('click', function (e) {
         e.preventDefault();
-        if (it.search) openSearch(); else go(it.href);
+        if (it.search) openSearch(); else if (it.sheet) openSheet(); else go(it.href);
         sync();
       });
       a._item = it;
