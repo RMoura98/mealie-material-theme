@@ -18,6 +18,12 @@
 > 📱 **Android app:** [mealie-android](https://github.com/RMoura98/mealie-android) is Mealie as an app with
 > share-to-import in the background. Its one-time sign-in uses `theme/app-login.html` from this repo.
 
+## Language
+
+Everything the theme adds (bottom bar, rail labels, Create sheet, account card, Tema, the Original switch)
+follows Mealie's own interface language: `theme/i18n.js` reads the `i18n_redirected` cookie that Mealie's
+language picker sets. English by default, Portuguese when Mealie is set to Português.
+
 ## What you get
 
 - **Google look**: Gmail/Drive canvas, white content sheet on desktop, pill search, tonal "Compose" Create button,

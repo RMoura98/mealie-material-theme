@@ -8,7 +8,7 @@
   var SELECTOR = '.v-main iframe[src*="tiktok.com/player"], .v-main iframe[src*="youtube"], ' +
                  '.v-main iframe[src*="instagram.com"]';
   var PLAY = '<span class="ody-video__play"><svg viewBox="0 0 24 24" aria-hidden="true">' +
-             '<path d="M8 5v14l11-7z"/></svg></span><span class="ody-video__label">Ver vídeo original</span>';
+             '<path d="M8 5v14l11-7z"/></svg></span><span class="ody-video__label"></span>';
 
   function poster() {
     var img = document.querySelector('.v-main .d-flex.justify-end.flex-wrap.align-stretch > .v-img img');
@@ -28,8 +28,9 @@
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ody-video' + (tall ? ' ody-video--tall' : '');
-      btn.setAttribute('aria-label', 'Ver vídeo original');
+      btn.setAttribute('aria-label', odyT('Ver vídeo original', 'Watch the original video'));
       btn.innerHTML = PLAY;
+      btn.querySelector('.ody-video__label').textContent = odyT('Ver vídeo original', 'Watch the original video');
       btn.addEventListener('click', function () {
         var s = frame.dataset.odySrc;
         frame.style.display = '';

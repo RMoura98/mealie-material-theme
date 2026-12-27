@@ -56,19 +56,19 @@
     if (document.querySelector('.ody-account')) { closeCard(); return; }
     var card = el('div', 'ody-account');
     card.setAttribute('role', 'dialog');
-    card.setAttribute('aria-label', 'Conta');
+    card.setAttribute('aria-label', odyT('Conta', 'Account'));
     if (me && me.email) card.appendChild(el('div', 'ody-account__email', me.email));
     card.appendChild(avatarNode(72));
-    card.appendChild(el('div', 'ody-account__hello', 'Olá, ' + ((me && (me.fullName || me.username)) || '') + '!'));
+    card.appendChild(el('div', 'ody-account__hello', odyT('Olá, ', 'Hi, ') + ((me && (me.fullName || me.username)) || '') + '!'));
 
-    var profile = el('button', 'ody-account__btn ody-account__btn--outline', 'Gerir o perfil');
+    var profile = el('button', 'ody-account__btn ody-account__btn--outline', odyT('Gerir o perfil', 'Manage your profile'));
     profile.type = 'button';
     profile.addEventListener('click', function () { closeCard(); go('/user/profile'); });
     card.appendChild(profile);
 
     if (window.odyBuildThemePicker) card.appendChild(window.odyBuildThemePicker());
 
-    var out = el('button', 'ody-account__btn', 'Terminar sessão');
+    var out = el('button', 'ody-account__btn', odyT('Terminar sessão', 'Sign out'));
     out.type = 'button';
     out.addEventListener('click', function () { closeCard(); if (logoutBtn) logoutBtn.click(); });
     card.appendChild(out);
@@ -90,7 +90,7 @@
     if (!av && me) {
       av = el('button', 'ody-avatar');
       av.type = 'button';
-      av.setAttribute('aria-label', 'Conta: ' + (me.fullName || me.username || ''));
+      av.setAttribute('aria-label', odyT('Conta: ', 'Account: ') + (me.fullName || me.username || ''));
       av.title = (me.fullName || me.username || '') + (me.email ? '\n' + me.email : '');
       av.appendChild(avatarNode(32));
       av.addEventListener('click', function () { openCard(bar.querySelector('.ody-logout')); });

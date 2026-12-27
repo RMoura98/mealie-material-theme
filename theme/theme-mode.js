@@ -28,7 +28,7 @@
   }
   applyChrome();
 
-  var OPTIONS = [['auto', 'Auto'], ['light', 'Claro'], ['dark', 'Escuro'], ['amoled', 'AMOLED']];
+  var OPTIONS = [['auto', 'Auto'], ['light', odyT('Claro', 'Light')], ['dark', odyT('Escuro', 'Dark')], ['amoled', 'AMOLED']];
 
   function choose(mode) {
     if (mode === current()) return;
@@ -42,12 +42,12 @@
     box.className = 'ody-theme';
     var label = document.createElement('div');
     label.className = 'ody-theme__label';
-    label.textContent = 'Tema';
+    label.textContent = odyT('Tema', 'Theme');
     box.appendChild(label);
     var group = document.createElement('div');
     group.className = 'ody-theme__group';
     group.setAttribute('role', 'group');
-    group.setAttribute('aria-label', 'Tema');
+    group.setAttribute('aria-label', odyT('Tema', 'Theme'));
     OPTIONS.forEach(function (o) {
       var b = document.createElement('button');
       b.type = 'button';

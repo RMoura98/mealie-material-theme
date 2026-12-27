@@ -13,11 +13,11 @@
     cart: 'M7 22q-.825 0-1.412-.587T5 20t.588-1.412T7 18t1.413.588T9 20t-.587 1.413T7 22m10 0q-.825 0-1.412-.587T15 20t.588-1.412T17 18t1.413.588T19 20t-.587 1.413T17 22M5.2 4h14.75q.575 0 .875.513t.025 1.037l-3.55 6.4q-.275.5-.737.775T15.55 13H8.1L7 15h12v2H7q-1.125 0-1.7-.987t-.05-1.963L6.6 11.6 3 4H1V2h3.25z'
   };
   var ITEMS = [
-    { label: 'Receitas', icon: 'book', href: '/g/' + GROUP, match: /^\/g\/[^/]+\/?$|^\/g\/[^/]+\/r\/(?!create)/ },
-    { label: 'Pesquisar', icon: 'search', search: true },
-    { label: 'Criar', icon: 'add', sheet: true, match: /\/r\/create/ },
-    { label: 'Planeamento', icon: 'calendar', href: '/household/mealplan/planner/view', match: /^\/household\/mealplan/ },
-    { label: 'Compras', icon: 'cart', href: '/shopping-lists', match: /^\/shopping-lists/ }
+    { label: odyT('Receitas', 'Recipes'), icon: 'book', href: '/g/' + GROUP, match: /^\/g\/[^/]+\/?$|^\/g\/[^/]+\/r\/(?!create)/ },
+    { label: odyT('Pesquisar', 'Search'), icon: 'search', search: true },
+    { label: odyT('Criar', 'Create'), icon: 'add', sheet: true, match: /\/r\/create/ },
+    { label: odyT('Planeamento', 'Planner'), icon: 'calendar', href: '/household/mealplan/planner/view', match: /^\/household\/mealplan/ },
+    { label: odyT('Compras', 'Shopping'), icon: 'cart', href: '/shopping-lists', match: /^\/shopping-lists/ }
   ];
 
   function svg(path) {
@@ -40,11 +40,11 @@
   // (/r/create/ai), which reads photos with the AI provider (Claude); camera or gallery.
   var SHEET = [
     ['/g/' + GROUP + '/r/create/url', 'M10 17H7q-2.075 0-3.537-1.463T2 12t1.463-3.537T7 7h3v2H7q-1.25 0-2.125.875T4 12t.875 2.125T7 15h3zm-2-4v-2h8v2zm6 4v-2h3q1.25 0 2.125-.875T20 12t-.875-2.125T17 9h-3V7h3q2.075 0 3.538 1.463T22 12t-1.463 3.538T17 17z',
-     'Link ou vídeo', 'TikTok, Instagram, YouTube ou um site de receitas'],
+     odyT('Link ou vídeo', 'Link or video'), odyT('TikTok, Instagram, YouTube ou um site de receitas', 'TikTok, Instagram, YouTube or a recipe site')],
     ['/g/' + GROUP + '/r/create/ai', 'M12 17.5q1.875 0 3.188-1.312T16.5 13t-1.312-3.187T12 8.5 8.813 9.813 7.5 13t1.313 3.188T12 17.5m0-2q-1.05 0-1.775-.725T9.5 13t.725-1.775T12 10.5t1.775.725T14.5 13t-.725 1.775T12 15.5M4 21q-.825 0-1.412-.587T2 19V7q0-.825.588-1.412T4 5h3.15L9 3h6l1.85 2H20q.825 0 1.413.588T22 7v12q0 .825-.587 1.413T20 21z',
-     'Foto da receita', 'Tira uma foto ou escolhe uma imagem: a IA lê-a'],
+     odyT('Foto da receita', 'Recipe photo'), odyT('Tira uma foto ou escolhe uma imagem: a IA lê-a', 'Take a photo or pick an image: AI reads it')],
     ['/g/' + GROUP + '/r/create/new', 'M5 19h1.425L16.2 9.225 14.775 7.8 5 17.575zm-2 2v-4.25L16.2 3.575q.3-.275.663-.425t.762-.15t.775.15t.65.45L20.425 5q.3.275.437.65T21 6.4q0 .4-.138.763t-.437.662L7.25 21zM15.475 8.525l-.7-.725L16.2 9.225z',
-     'Escrever à mão', 'Começa uma receita em branco']
+     odyT('Escrever à mão', 'Write it yourself'), odyT('Começa uma receita em branco', 'Start from a blank recipe')]
   ];
 
   function closeSheet() {
@@ -60,8 +60,9 @@
     var sheet = document.createElement('div');
     sheet.className = 'ody-sheet';
     sheet.setAttribute('role', 'dialog');
-    sheet.setAttribute('aria-label', 'Criar receita');
-    sheet.innerHTML = '<div class="ody-sheet__handle"></div><div class="ody-sheet__title">Nova receita</div>';
+    sheet.setAttribute('aria-label', odyT('Criar receita', 'Create recipe'));
+    sheet.innerHTML = '<div class="ody-sheet__handle"></div><div class="ody-sheet__title"></div>';
+    sheet.querySelector('.ody-sheet__title').textContent = odyT('Nova receita', 'New recipe');
     SHEET.forEach(function (o) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -81,7 +82,7 @@
   function build() {
     var nav = document.createElement('nav');
     nav.className = 'ody-bottom-nav';
-    nav.setAttribute('aria-label', 'Navegação');
+    nav.setAttribute('aria-label', odyT('Navegação', 'Navigation'));
     ITEMS.forEach(function (it) {
       var a = document.createElement('a');
       a.className = 'ody-bottom-nav__item';

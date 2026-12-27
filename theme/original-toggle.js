@@ -62,8 +62,8 @@
   function buildToggle() {
     var wrap = el('div', 'ody-lang');
     wrap.setAttribute('role', 'group');
-    wrap.setAttribute('aria-label', 'Idioma da receita');
-    [['pt', 'Português'], ['orig', 'Original']].forEach(function (b) {
+    wrap.setAttribute('aria-label', odyT('Idioma da receita', 'Recipe language'));
+    [['pt', odyT('Português', 'Portuguese')], ['orig', 'Original']].forEach(function (b) {
       var btn = el('button', 'ody-lang__btn', b[1]);
       btn.type = 'button';
       btn.dataset.mode = b[0];
