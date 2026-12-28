@@ -720,7 +720,8 @@ body.ody-has-bottom-nav .ody-banner { bottom: calc(96px + env(safe-area-inset-bo
 .ody-pt-switch[aria-pressed="true"] { background: var(--g-tonal); color: var(--g-on-tonal); border-color: transparent; }
 .ody-pt-switch:hover { background: var(--g-container-high); }
 .ody-pt-switch:focus-visible { outline: 2px solid var(--g-primary); outline-offset: 2px; }
-.ingredient-list-item .ody-pt { font-size: 1rem; line-height: 1.5; }
+.ingredient-list-item .ody-pt { font-size: 1rem; line-height: 1.5; white-space: normal; overflow-wrap: break-word; hyphens: manual; }
+.ingredient-list-item .v-list-item__content, .ingredient-list-item .v-list-item-title { min-width: 0; white-space: normal; }
 .ingredient-list-item .ody-pt sup, .ingredient-list-item .ody-pt sub { font-size: .7em; }
 /* Portuguese ingredient note: same small grey second line as Mealie's original note. */
 .ody-pt .ody-note { display: block; font-size: .875rem; line-height: 1.35; margin-top: 2px; color: var(--g-on-variant); }

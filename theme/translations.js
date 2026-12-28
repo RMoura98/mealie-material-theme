@@ -308,18 +308,27 @@
       .catch(function () { pendingCopy[slug] = 'ready'; });
   }
 
-  // ⎘ (copy ingredients) in Portuguese mode copies what's on screen: the Portuguese lines with the
-  // current amounts, without the alternative asides. Original mode keeps Mealie's own copy.
+  // ⎘ (copy ingredients) in Portuguese mode copies what's on screen, in the same shape as Mealie's own
+  // copy of the original: "amount unit food note (⇄ alternative)", section titles as "[Title]".
+  function copyText(n) {
+    var c = n.cloneNode(true);
+    c.querySelectorAll('sup').forEach(function (x) { x.textContent = ' ' + x.textContent; });
+    c.querySelectorAll('.ody-note').forEach(function (x) { x.textContent = ' ' + x.textContent; });
+    c.querySelectorAll('.ody-alt').forEach(function (x) { x.textContent = ' (⇄ ' + x.textContent + ')'; });
+    return c.textContent.replace(/\u2044/g, '/').replace(/\s+/g, ' ').trim();
+  }
   document.addEventListener('click', function (e) {
     if (!ptMode) return;
     var btn = e.target.closest && e.target.closest('.v-main .v-btn--icon');
     if (!btn || !btn.parentElement || !btn.parentElement.querySelector('h2')) return;
     var col = btn.closest('.v-col');
-    var lines = col ? [].slice.call(col.querySelectorAll('.ingredient-list-item .ody-pt')).map(function (n) {
-      var c = n.cloneNode(true);
-      c.querySelectorAll('.ody-alt').forEach(function (x) { x.remove(); });
-      return c.textContent.replace(/\s+/g, ' ').trim();
-    }).filter(Boolean) : [];
+    var lines = [];
+    if (col) [].slice.call(col.querySelectorAll('.ody-pt')).forEach(function (n) {
+      var txt = copyText(n);
+      if (!txt) return;
+      if (n.closest('.ingredient-list-item')) lines.push(txt);
+      else lines.push((lines.length ? '\n' : '') + '[' + txt + ']');
+    });
     if (!lines.length) return;
     e.preventDefault(); e.stopImmediatePropagation();
     var text = lines.join('\n');
