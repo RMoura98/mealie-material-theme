@@ -725,3 +725,7 @@ body.ody-has-bottom-nav .ody-banner { bottom: calc(96px + env(safe-area-inset-bo
 .ingredient-list-item .ody-pt sup, .ingredient-list-item .ody-pt sub { font-size: .7em; }
 /* Portuguese ingredient note: same small grey second line as Mealie's original note. */
 .ody-pt .ody-note { display: block; font-size: .875rem; line-height: 1.35; margin-top: 2px; color: var(--g-on-variant); }
+/* Nutrition worked out by mealie-chef: small "estimated" chip next to the panel title. */
+.ody-estimate { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 8px; font-size: .75rem; font-weight: 500; line-height: 1.5; vertical-align: middle; background: var(--g-container-high); color: var(--g-on-variant); }
+/* Photos in recipe notes (e.g. a scanned handwritten recipe): fit the column. */
+.v-main .v-card-text p > img, .v-main .note-body p > img { max-width: 100%; height: auto; border-radius: 12px; display: block; margin-top: 8px; }
