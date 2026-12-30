@@ -522,7 +522,9 @@ html.ody-amoled .v-theme--dark {
 .ody-theme__btn:focus-visible { outline: 2px solid var(--g-primary); outline-offset: -2px; }
 /* Phone: the side menu is a temporary overlay; hide the bottom bar while it's open so the
    menu's last items (and the Tema picker) aren't covered. */
-body:has(.v-navigation-drawer--temporary.v-navigation-drawer--active) .ody-bottom-nav { display: none !important; }
+/* Hidden while the ☰ drawer is open: bottom-nav.js sets .is-under-drawer. Not body:has(...): a :has()
+   on body re-checks the whole page on every DOM change, and made Edit take ~9 s to open. */
+.ody-bottom-nav.is-under-drawer { display: none !important; }
 
 /* ── Desktop: centred search, collapsed menu = icon rail (Google Cloud) ───────── */
 @media (min-width: 960px) {

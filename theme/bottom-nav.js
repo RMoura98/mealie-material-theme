@@ -111,14 +111,20 @@
     if (!nav) nav = build();
     nav.hidden = false;
     document.body.classList.add('ody-has-bottom-nav');
+    var drawer = !!document.querySelector('.v-navigation-drawer--temporary.v-navigation-drawer--active');
+    if (nav.classList.contains('is-under-drawer') !== drawer) nav.classList.toggle('is-under-drawer', drawer);
     nav.querySelectorAll('.ody-bottom-nav__item').forEach(function (a) {
       var m = a._item.match;
       var active = !!(m && m.test(location.pathname));
+      // Write only on change: sync() runs every 500 ms, and a redundant setAttribute still counts
+      // as a DOM mutation, which kept Mealie's recipe editor busy (Edit took ~9 s to open).
+      if (a.classList.contains('is-active') === active) return;
       a.classList.toggle('is-active', active);
       if (active) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
   }
 
   setInterval(sync, 500);
+  addEventListener('click', function () { setTimeout(sync, 60); setTimeout(sync, 300); }, true);  // ☰ opens/closes the drawer
   addEventListener('popstate', sync);
 })();
